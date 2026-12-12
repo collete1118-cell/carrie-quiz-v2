@@ -175,11 +175,13 @@
   .photo-mode .char-box img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; }
   .photo-mode .char-name { margin-top: 4px; }
 
-  /* 카드 위 빈 공간을 줄이고, 캐릭터 바닥을 카드 상단에 딱 고정 */
-  .photo-mode .me-wrap { margin-top: 68px; }
-  .photo-mode .me-char { top: auto; bottom: calc(100% - 8px); right: 10px; width: 88px; height: 88px; }
-  .photo-mode .me-char .char-box { width: 88px; height: 88px; }
-  .photo-mode .char-says { top: auto; bottom: calc(100% + 14px); right: 104px; }
+  /* 카드 위 빈 공간 완전 제거 + 캐릭터를 노란 카드 안쪽 우측 상단에 배치 */
+  .photo-mode .me-wrap { margin-top: 0; }
+  .photo-mode .me-char { top: 14px; bottom: auto; right: 14px; width: 68px; height: auto; text-align: center; }
+  .photo-mode .me-char .char-box { width: 68px; height: 68px; border-radius: 14px; overflow: hidden; }
+  .photo-mode .me-name { background: #fde68a; color: #92400e; margin-top: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .photo-mode .char-says { top: 14px; bottom: auto; right: 90px; }
+  .photo-mode .me-card .instruction-text { margin-right: 78px; min-height: 62px; }
 
   .photo-mode .load-wrap .char-box { width: 104px; height: 104px; margin: 0 auto 8px; }
   .photo-mode .result-stage .char-box { width: 112px; height: 112px; }
@@ -193,7 +195,7 @@
     .mb-title { font-size: 22px; }
 
     .photo-mode .char-col, .photo-mode .char-box { width: 80px; height: 80px; }
-    .photo-mode .me-wrap { margin-top: 58px; }
+    .photo-mode .me-wrap { margin-top: 0; }
     .photo-mode .me-char, .photo-mode .me-char .char-box { width: 78px; height: 78px; }
     .photo-mode .me-char { top: auto; bottom: calc(100% - 6px); }
     .photo-mode .char-says { top: auto; bottom: calc(100% + 10px); right: 92px; }
@@ -251,6 +253,7 @@
     <div class="me-wrap" id="my-chat-row">
       <div class="me-char">
         <div id="me-char-box" class="char-box"></div>
+        <span id="me-name" class="char-name me-name"></span>
       </div>
       <div id="char-says" class="char-says"></div>
       <div class="me-card">
@@ -972,6 +975,8 @@
     }
     clearInterval(loadingTimer);
     STUDENT_NAME = res.name || "";
+    const meNameEl = document.getElementById("me-name");
+    if (meNameEl) meNameEl.innerText = STUDENT_NAME || "Me";
     STUDENT_LEVEL = res.level || "";
     STUDENT_GOALS = res.goals || "";
     if (!(CHAR_OVERRIDE === "boy" || CHAR_OVERRIDE === "girl" || CHAR_OVERRIDE === "neutral")) {
