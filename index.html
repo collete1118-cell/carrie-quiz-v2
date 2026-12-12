@@ -170,35 +170,63 @@
 
 
   /* ---------- 사진형(일러스트) 캐릭터 모드 ---------- */
-  .photo-mode .char-col { width: 92px; }
-  .photo-mode .char-box { width: 92px; height: 92px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: center; }
-  .photo-mode .char-box img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; }
-  .photo-mode .char-name { margin-top: 4px; }
+  /* 1) 코치(A): 말풍선 높이를 캐릭터+이름 높이에 딱 맞춤 */
+  .photo-mode .partner-row { align-items: stretch; }
+  .photo-mode .partner-row .speech-bubble { min-height: 0; }
+  .photo-mode .partner-row .speech-bubble::before { bottom: auto; top: 38px; }
 
-  /* 카드 위 빈 공간 완전 제거 + 캐릭터를 노란 카드 안쪽 우측 상단에 배치 */
+  /* 2) 코치·학생 캐릭터 크기 완전 통일 (84px) */
+  .photo-mode .char-col,
+  .photo-mode .me-char { width: 84px; flex-shrink: 0; text-align: center; position: static; height: auto; }
+  .photo-mode .char-box,
+  .photo-mode .me-char .char-box { width: 84px; height: 84px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: center; border-radius: 16px; overflow: hidden; }
+  .photo-mode .char-box img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .photo-mode .char-name { margin-top: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .photo-mode .me-name { background: #fde68a; color: #92400e; }
+
+  /* 3) 학생(B): 카드 안쪽 상단에 [말풍선] + [학생 캐릭터] 나란히 배치 및 높이 맞춤 */
   .photo-mode .me-wrap { margin-top: 0; }
-  .photo-mode .me-char { top: 14px; bottom: auto; right: 14px; width: 68px; height: auto; text-align: center; }
-  .photo-mode .me-char .char-box { width: 68px; height: 68px; border-radius: 14px; overflow: hidden; }
-  .photo-mode .me-name { background: #fde68a; color: #92400e; margin-top: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .photo-mode .char-says { top: 14px; bottom: auto; right: 90px; }
-  .photo-mode .me-card .instruction-text { margin-right: 78px; min-height: 62px; }
+  .photo-mode .me-card { padding: 14px; }
+  .photo-mode .me-header-row { display: flex; align-items: stretch; gap: 10px; margin-bottom: 12px; }
+  .photo-mode .me-bubble {
+    flex: 1; min-width: 0; position: relative;
+    background: #fff; border: 1.5px solid #fcd34d; border-radius: 18px; border-bottom-right-radius: 4px;
+    padding: 12px 14px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .photo-mode .me-bubble::after {
+    content: ""; position: absolute; right: -8px; top: 38px;
+    border-width: 7px 0 7px 8px; border-style: solid; border-color: transparent transparent transparent #fcd34d;
+  }
+  .photo-mode .me-wrap.question-mode .me-bubble { border-color: #a5b4fc; }
+  .photo-mode .me-wrap.question-mode .me-bubble::after { border-left-color: #a5b4fc; }
+  .photo-mode .me-bubble .speaker-tag { align-self: flex-start; }
+  .photo-mode .me-bubble .instruction-text {
+    background: transparent; border: none; padding: 0; margin: 2px 0 0;
+    font-size: 14px; font-weight: 700; color: #0f172a;
+  }
+
+  /* 맞았을 때 뜨는 리액션 말풍선 위치 */
+  .photo-mode .char-says { top: -10px; bottom: auto; right: 104px; }
 
   .photo-mode .load-wrap .char-box { width: 104px; height: 104px; margin: 0 auto 8px; }
   .photo-mode .result-stage .char-box { width: 112px; height: 112px; }
 
   @media (max-width: 380px) {
-    .char-col, .char-box { width: 82px; height: 82px; }
-    .me-char, .me-char .char-box { width: 86px; height: 86px; }
-    .me-char { top: -72px; }
-    .me-wrap { margin-top: 48px; }
-    .char-says { right: 96px; top: -56px; }
+    .char-col, .char-box { width: 76px; height: 76px; }
+    .me-char, .me-char .char-box { width: 76px; height: 76px; }
+    .me-char { top: -64px; }
+    .me-wrap { margin-top: 44px; }
+    .char-says { right: 88px; top: -50px; }
     .mb-title { font-size: 22px; }
 
-    .photo-mode .char-col, .photo-mode .char-box { width: 80px; height: 80px; }
-    .photo-mode .me-wrap { margin-top: 0; }
-    .photo-mode .me-char, .photo-mode .me-char .char-box { width: 78px; height: 78px; }
-    .photo-mode .me-char { top: auto; bottom: calc(100% - 6px); }
-    .photo-mode .char-says { top: auto; bottom: calc(100% + 10px); right: 92px; }
+    /* 모바일에서도 코치·학생 크기 동일 (72px) */
+    .photo-mode .char-col,
+    .photo-mode .me-char { width: 72px; }
+    .photo-mode .char-box,
+    .photo-mode .me-char .char-box { width: 72px; height: 72px; border-radius: 14px; }
+    .photo-mode .partner-row .speech-bubble::before,
+    .photo-mode .me-bubble::after { top: 32px; }
+    .photo-mode .char-says { top: -10px; right: 92px; }
   }
 </style>
 </head>
@@ -251,15 +279,18 @@
 
     <!-- 학생(나) -->
     <div class="me-wrap" id="my-chat-row">
-      <div class="me-char">
-        <div id="me-char-box" class="char-box"></div>
-        <span id="me-name" class="char-name me-name"></span>
-      </div>
       <div id="char-says" class="char-says"></div>
       <div class="me-card">
-        <span id="badge-b" class="speaker-tag tag-b-ans">B</span>
-        <span id="my-instruction" class="instruction-text"></span>
-
+        <div class="me-header-row">
+          <div class="me-bubble">
+            <span id="badge-b" class="speaker-tag tag-b-ans">B</span>
+            <span id="my-instruction" class="instruction-text"></span>
+          </div>
+          <div class="me-char">
+            <div id="me-char-box" class="char-box"></div>
+            <span id="me-name" class="char-name me-name"></span>
+          </div>
+        </div>
         <div id="awkward-wrap" class="awkward-box" style="display:none;"></div>
         <div id="paraphrase-wrap" class="paraphrase-box" style="display:none;"></div>
 
