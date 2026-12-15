@@ -54,7 +54,6 @@
   @keyframes talk { 0%,100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
   @keyframes twinkle { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
   @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 
   /* ---------- 대화 무대 ---------- */
   .dialogue-stage { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
@@ -264,7 +263,7 @@
   .btn-next { background: #10b981; border-bottom-color: #059669; }
   .btn-skip { background: #f1f5f9; color: #64748b; border-bottom-color: #cbd5e1; }
 
-  #fx-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99999; }
+  #fx-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99999; display: block; }
 </style>
 </head>
 <body>
@@ -376,13 +375,12 @@
 </div>
 
 <script>
-  // ⚠️ Apps Script [배포 → 배포 관리]의 웹 앱 URL(/exec로 끝나는 주소)
   const API_URL = "https://script.google.com/macros/s/AKfycbzpGXdmx5MWCbmLCPUAixtdIQV0YVERRP1TG1dZX3_3C--w54UY77BNFsSspZtQTbr2/exec";
 
   const _params = new URLSearchParams(window.location.search);
   const QUIZ_ID = _params.get("qid") || "";
   const TOKEN = _params.get("t") || "";
-  const CHAR_OVERRIDE = (_params.get("char") || "").toLowerCase(); // 미리보기용: ?char=boy | girl | neutral
+  const CHAR_OVERRIDE = (_params.get("char") || "").toLowerCase();
 
   async function apiGet(paramsObj) {
     const qs = new URLSearchParams(paramsObj).toString();
@@ -392,7 +390,6 @@
   }
 
   async function apiPost(payload) {
-    // Apps Script CORS 차단을 피하기 위해 반드시 text/plain 사용
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -410,7 +407,7 @@
   let STUDENT_KIND = CHAR_OVERRIDE === "boy" || CHAR_OVERRIDE === "girl" || CHAR_OVERRIDE === "neutral" ? CHAR_OVERRIDE : "neutral";
 
   /* =====================================================
-   * 캐릭터 (SVG) — 표정: idle / happy / cheer / think / oops / listen / talk
+   * 캐릭터 (SVG)
    * ===================================================== */
   const SKIN = "#ffd9b8";
   const PALETTE = {
@@ -502,7 +499,7 @@
     </svg>`;
   }
 
-  /* ---------- 일러스트 캐릭터(사진형) : chars/ 폴더의 표정 이미지를 사용, 없으면 SVG로 자동 대체 ---------- */
+  /* ---------- 일러스트 캐릭터(사진형) ---------- */
   let SPRITES_OK = true;
   let COACH_KIND = "girl";
   const SPRITE_KINDS = { boy: 1, girl: 1 };
@@ -575,10 +572,9 @@
   }
 
   /* =====================================================
-   * 스튜디오 합성 효과음 (실제 박수갈채 + "와~!" + 폭죽 + 아쉬운 히-유우우웅~)
+   * 효과음 (박수갈채 + "와~!" + 폭죽 + 아쉬운 히-유우우웅~)
    * ===================================================== */
   let SOUND_ON = localStorage.getItem("carrie_sound") !== "off";
-  const REDUCED_FX = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let _ac = null;
   let _sfx = null;
 
@@ -826,123 +822,126 @@
   }
 
   /* =====================================================
-   * 고대비 2단 불꽃놀이 + 색종이 캔버스 (로켓 발사 → 궤적 폭발)
+   * 시간 기반 고선명 불꽃놀이 + 색종이 (60Hz/120Hz 동일 속도, 동작 줄이기 무관 실행)
    * ===================================================== */
-  const FX = { rockets: [], parts: [], raf: 0 };
-  const FX_COLORS = ["#e11d48", "#7c3aed", "#ea580c", "#059669", "#2563eb", "#d97706", "#db2777"];
+  const FX = { parts: [], raf: 0, lastTs: 0 };
+  const FX_COLORS = ["#f43f5e", "#8b5cf6", "#f97316", "#10b981", "#3b82f6", "#eab308", "#ec4899"];
 
-  function fxCanvas() {
+  function setupFxCanvas() {
     const c = document.getElementById("fx-canvas");
-    if (c && (c.width !== window.innerWidth || c.height !== window.innerHeight)) {
-      c.width = window.innerWidth;
-      c.height = window.innerHeight;
+    if (!c) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth || document.documentElement.clientWidth || 390;
+    const h = window.innerHeight || document.documentElement.clientHeight || 800;
+    const tw = Math.floor(w * dpr), th = Math.floor(h * dpr);
+    if (c.width !== tw || c.height !== th) {
+      c.width = tw;
+      c.height = th;
     }
-    return c;
+    const ctx = c.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { c, ctx, w, h };
   }
 
   function spawnConfetti(n) {
-    const W = window.innerWidth;
+    const w = window.innerWidth || 390;
     for (let i = 0; i < n; i++) {
       FX.parts.push({
-        x: Math.random() * W, y: -12,
-        vx: (Math.random() - 0.5) * 3.8, vy: 2.4 + Math.random() * 3.2, g: 0.07,
-        life: 105 + Math.random() * 45, maxLife: 150,
-        s: 8 + Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.28,
-        color: FX_COLORS[i % FX_COLORS.length], shape: "rect"
+        shape: "rect",
+        x: Math.random() * w,
+        y: -15 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 160,
+        vy: 140 + Math.random() * 190,
+        g: 220,
+        drag: 0.99,
+        life: 2.2 + Math.random() * 1.1,
+        maxLife: 3.3,
+        s: 10 + Math.random() * 6,
+        rot: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 9,
+        color: FX_COLORS[i % FX_COLORS.length]
       });
     }
   }
 
-  function spawnBurst(x, y, n) {
+  function spawnFireworkBurst(x, y, count) {
     const col1 = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
     const col2 = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
-    for (let i = 0; i < n; i++) {
-      const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.18;
-      const ring = i % 2 === 0 ? 1.0 : 0.62;
-      const sp = (2.8 + Math.random() * 5.2) * ring;
-      const life = 55 + Math.random() * 25;
+    // 중심 플래시 링
+    FX.parts.push({
+      shape: "ring", x, y, r: 8, vr: 240, life: 0.35, maxLife: 0.35, color: col1
+    });
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+      const ring = i % 2 === 0 ? 1.0 : 0.6;
+      const sp = (180 + Math.random() * 240) * ring;
+      const life = 0.95 + Math.random() * 0.55;
       FX.parts.push({
-        x: x, y: y, prevX: x, prevY: y,
-        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 0.085, drag: 0.97,
-        life: life, maxLife: life,
-        s: 3.6 + Math.random() * 2.4,
-        color: i % 4 === 0 ? "#f59e0b" : (i % 2 === 0 ? col1 : col2), shape: "spark"
+        shape: "spark",
+        x, y, prevX: x, prevY: y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        g: 260,
+        drag: 0.955,
+        life, maxLife: life,
+        s: 4.2 + Math.random() * 2.5,
+        color: i % 4 === 0 ? "#fbbf24" : (i % 2 === 0 ? col1 : col2)
       });
     }
   }
 
-  function launchRocket(startX, targetX, targetY, sparkCount) {
-    const startY = window.innerHeight - 10;
-    const frames = 16;
-    FX.rockets.push({
-      x: startX, y: startY, prevX: startX, prevY: startY,
-      vx: (targetX - startX) / frames,
-      vy: (targetY - startY) / frames,
-      life: frames,
-      sparkCount: sparkCount || 56,
-      color: FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)]
-    });
+  function startFxLoop() {
+    if (FX.raf) return;
+    FX.lastTs = performance.now();
+    FX.raf = requestAnimationFrame(fxLoop);
   }
 
-  function fxLoop() {
-    const c = fxCanvas();
-    if (!c) return;
-    const ctx = c.getContext("2d");
-    ctx.clearRect(0, 0, c.width, c.height);
+  function fxLoop(ts) {
+    const info = setupFxCanvas();
+    if (!info) { FX.raf = 0; return; }
+    const { ctx, w, h } = info;
+    const dt = Math.min(0.05, Math.max(0.005, (ts - FX.lastTs) / 1000));
+    FX.lastTs = ts;
 
-    const nextRockets = [];
-    FX.rockets.forEach(rk => {
-      rk.prevX = rk.x;
-      rk.prevY = rk.y;
-      rk.x += rk.vx;
-      rk.y += rk.vy;
-      rk.life -= 1;
+    ctx.clearRect(0, 0, w, h);
 
-      ctx.save();
-      ctx.strokeStyle = rk.color;
-      ctx.lineWidth = 4;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(rk.prevX, rk.prevY);
-      ctx.lineTo(rk.x, rk.y);
-      ctx.stroke();
+    const alive = [];
+    for (let i = 0; i < FX.parts.length; i++) {
+      const p = FX.parts[i];
+      p.life -= dt;
+      if (p.life <= 0) continue;
 
-      ctx.fillStyle = "#f59e0b";
-      ctx.beginPath();
-      ctx.arc(rk.x, rk.y, 4.5, 0, 6.283);
-      ctx.fill();
-      ctx.restore();
-
-      if (rk.life <= 0) {
-        spawnBurst(rk.x, rk.y, rk.sparkCount);
-      } else {
-        nextRockets.push(rk);
-      }
-    });
-    FX.rockets = nextRockets;
-
-    FX.parts = FX.parts.filter(p => p.life > 0);
-    FX.parts.forEach(p => {
-      p.prevX = p.x;
-      p.prevY = p.y;
-      if (p.drag) { p.vx *= p.drag; p.vy *= p.drag; }
-      p.vy += p.g;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.life -= 1;
-      if (p.vr) p.rot += p.vr;
-
-      const alpha = Math.max(0, Math.min(1, p.life / 24));
+      const alpha = Math.max(0, Math.min(1, p.life / Math.min(0.45, p.maxLife)));
       ctx.globalAlpha = alpha;
 
-      if (p.shape === "rect") {
+      if (p.shape === "ring") {
+        p.r += p.vr * dt;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 4 * alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, 6.283);
+        ctx.stroke();
+      } else if (p.shape === "rect") {
+        p.vy += p.g * dt;
+        p.vx *= Math.pow(p.drag, dt * 60);
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
         ctx.fillStyle = p.color;
-        ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.58);
+        ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.55);
         ctx.restore();
       } else {
+        p.prevX = p.x;
+        p.prevY = p.y;
+        const damp = Math.pow(p.drag, dt * 60);
+        p.vx *= damp;
+        p.vy = p.vy * damp + p.g * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
         ctx.strokeStyle = p.color;
         ctx.lineWidth = p.s;
         ctx.lineCap = "round";
@@ -956,49 +955,47 @@
         ctx.arc(p.x, p.y, p.s * 0.42, 0, 6.283);
         ctx.fill();
       }
-    });
-    ctx.globalAlpha = 1;
 
-    if (FX.rockets.length || FX.parts.length) {
+      if (p.y < h + 60) alive.push(p);
+    }
+    ctx.globalAlpha = 1;
+    FX.parts = alive;
+
+    if (FX.parts.length > 0) {
       FX.raf = requestAnimationFrame(fxLoop);
     } else {
       FX.raf = 0;
-      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.clearRect(0, 0, w, h);
     }
   }
 
   function playFx(kind) { // "right" | "wrong" | "finale"
     playSound(kind);
-    if (REDUCED_FX || kind === "wrong") return;
-    const W = window.innerWidth, H = window.innerHeight;
+    if (kind === "wrong") return;
+    const w = window.innerWidth || 390;
+    const h = window.innerHeight || 800;
 
     if (kind === "finale") {
-      spawnConfetti(130);
+      spawnConfetti(140);
       for (let i = 0; i < 8; i++) {
         setTimeout(() => {
-          const tx = W * (0.16 + Math.random() * 0.68);
-          const ty = H * (0.16 + Math.random() * 0.28);
-          launchRocket(W * (0.2 + Math.random() * 0.6), tx, ty, 64);
-          if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop);
-        }, i * 210);
+          spawnFireworkBurst(w * (0.18 + Math.random() * 0.64), h * (0.18 + Math.random() * 0.30), 56);
+          startFxLoop();
+        }, i * 220);
       }
     } else if (combo >= 3) {
-      spawnConfetti(70);
-      launchRocket(W * 0.25, W * 0.24, H * 0.24, 60);
-      launchRocket(W * 0.75, W * 0.76, H * 0.22, 60);
-      setTimeout(() => {
-        launchRocket(W * 0.5, W * 0.5, H * 0.18, 68);
-        if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop);
-      }, 220);
+      spawnConfetti(90);
+      spawnFireworkBurst(w * 0.24, h * 0.26, 52);
+      setTimeout(() => { spawnFireworkBurst(w * 0.76, h * 0.24, 52); startFxLoop(); }, 160);
+      setTimeout(() => { spawnFireworkBurst(w * 0.50, h * 0.20, 60); startFxLoop(); }, 340);
+      setTimeout(() => { spawnFireworkBurst(w * 0.35, h * 0.36, 48); startFxLoop(); }, 520);
     } else {
-      spawnConfetti(45);
-      launchRocket(W * 0.30, W * 0.28, H * 0.26, 52);
-      setTimeout(() => {
-        launchRocket(W * 0.70, W * 0.72, H * 0.23, 52);
-        if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop);
-      }, 180);
+      spawnConfetti(65);
+      spawnFireworkBurst(w * 0.25, h * 0.28, 46);
+      setTimeout(() => { spawnFireworkBurst(w * 0.75, h * 0.25, 46); startFxLoop(); }, 180);
+      setTimeout(() => { spawnFireworkBurst(w * 0.50, h * 0.22, 50); startFxLoop(); }, 360);
     }
-    if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop);
+    startFxLoop();
   }
 
   /* ---------- 리액션 (표정 + 한마디 + 콤보) ---------- */
@@ -1034,8 +1031,6 @@
     else if (mood === "thinking") react("wrong");
     else react("idle");
   }
-
-  function coachTalk(on) { setChar("coach-box", COACH_KIND, on ? "talk" : coachBase); }
 
   function updateCombo() {
     const el = document.getElementById("combo-badge");
@@ -1079,26 +1074,28 @@
     return raw.replace(/위 대답/g, "아래 대답").replace(/A's response/g, "B's response below");
   }
 
-  /* ---------- 음성 합성 (캐릭터 성별에 맞춘 자연스러운 남/여 목소리) ---------- */
+  /* ---------- 음성 합성 (구식 기계음 차단 + 기기 내 최상위 자연 남/여 음성 선택) ---------- */
   let bestFemaleVoice = null;
   let bestMaleVoice = null;
+  const ROBOT_VOICE_RE = /^(Reed|Eddy|Flo|Grandma|Grandpa|Rocko|Sandy|Shelley|Fred|Albert|Ralph|Junior|Kathy|Bahh|Bells|Boing|Bubbles|Cellos|Bad News|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/i;
 
   function initVoices() {
     if (!('speechSynthesis' in window)) return;
     const voices = window.speechSynthesis.getVoices();
     if (!voices || !voices.length) return;
 
-    const enVoices = voices.filter(v => v.lang && /^en([-_]|$)/i.test(v.lang));
-    const pool = enVoices.length ? enVoices : voices;
+    const cleanEn = voices.filter(v => v.lang && /^en([-_]|$)/i.test(v.lang) && !ROBOT_VOICE_RE.test(v.name));
+    const pool = cleanEn.length ? cleanEn : voices.filter(v => v.lang && /^en/i.test(v.lang));
 
     const malePriority = [
       v => /Microsoft (Guy|Andrew|Brian|Christopher|Eric|Steffan|Ryan) Online.*Natural/i.test(v.name),
+      v => /(Enhanced|Premium|Siri)/i.test(v.name) && /\b(Aaron|Alex|Daniel|Evan|Nathan|Arthur|Oliver|Tom|Lee|Malcolm|Jamie|Rishi|Voice 2|Voice 4)\b/i.test(v.name),
       v => v.name === 'Google UK English Male',
-      v => /\b(Aaron|Alex|Daniel|Arthur)\b/i.test(v.name),
-      v => /\b(David|Mark|Guy|George|Oliver|Matthew|Liam|Noah|James|Ryan|Reed)\b/i.test(v.name),
+      v => /\b(Aaron|Alex|Daniel|Evan|Nathan|Arthur|Oliver|Tom|David|Mark|Guy|George|Matthew|Liam|Noah|James|Ryan)\b/i.test(v.name),
       v => /en-(us|gb)-x-(iom|iol|tpd|gbd|rjs)/i.test(v.name),
       v => /\bmale\b/i.test(v.name) && !/female/i.test(v.name)
     ];
+    bestMaleVoice = null;
     for (const test of malePriority) {
       const hit = pool.find(test);
       if (hit) { bestMaleVoice = hit; break; }
@@ -1106,13 +1103,14 @@
 
     const femalePriority = [
       v => /Microsoft (Ava|Emma|Jenny|Aria|Sonia|Libby) Online.*Natural/i.test(v.name),
+      v => /(Enhanced|Premium|Siri)/i.test(v.name) && /\b(Ava|Allison|Samantha|Nicky|Zoe|Stephanie|Karen|Moira|Tessa|Serena|Kate|Voice 1|Voice 3)\b/i.test(v.name),
       v => v.name === 'Google US English',
       v => v.name === 'Google UK English Female',
-      v => /\b(Samantha|Ava|Allison|Nicky|Karen|Moira|Tessa|Serena|Victoria|Kate)\b/i.test(v.name),
-      v => /\b(Zira|Hazel|Susan|Jenny|Aria)\b/i.test(v.name),
+      v => /\b(Samantha|Ava|Allison|Nicky|Zoe|Karen|Moira|Tessa|Serena|Victoria|Kate|Zira|Hazel|Susan|Jenny|Aria)\b/i.test(v.name),
       v => /en-(us|gb)-x-(sfg|tpf|gba)/i.test(v.name),
       v => !bestMaleVoice || v.name !== bestMaleVoice.name
     ];
+    bestFemaleVoice = null;
     for (const test of femalePriority) {
       const hit = pool.find(test);
       if (hit) { bestFemaleVoice = hit; break; }
@@ -1130,7 +1128,7 @@
     try {
       window.speechSynthesis.cancel();
       if (typeof window.speechSynthesis.resume === "function") window.speechSynthesis.resume();
-      if (!bestFemaleVoice || !bestMaleVoice) initVoices();
+      initVoices();
 
       const wantMale = (charKind === "boy");
       const chosenVoice = wantMale ? (bestMaleVoice || bestFemaleVoice) : (bestFemaleVoice || bestMaleVoice);
@@ -1143,7 +1141,7 @@
         utter.lang = 'en-US';
       }
       utter.rate = 0.94;
-      utter.pitch = (wantMale && !bestMaleVoice) ? 0.85 : 1.0;
+      utter.pitch = 1.0;
 
       const animElId = slotRole === "me" ? "me-char-box" : "coach-box";
       const animKind = slotRole === "me" ? STUDENT_KIND : COACH_KIND;
@@ -1168,7 +1166,7 @@
     speakText(q.targetSentence || q.partnerSpeech || "", STUDENT_KIND, "me");
   }
 
-  /* ---------- 음성 인식 (기대 문장과 비교) ---------- */
+  /* ---------- 음성 인식 ---------- */
   let recognition = null;
   let isRecognizing = false;
 
@@ -1442,9 +1440,9 @@
   let initialCardHTML = "";
   let draggedChip = null;
   let busy = false;
-  let currentStageMode = "drag"; // "drag" | "keyword_speak" | "choice" | "pair"
+  let currentStageMode = "drag";
 
-  /* ---------- 로딩 (퍼센트가 차오르는 연출) ---------- */
+  /* ---------- 로딩 ---------- */
   let loadingTimer = null;
   let progTimer = null;
   let progPct = 0;
