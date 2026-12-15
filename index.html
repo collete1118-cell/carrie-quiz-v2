@@ -13,7 +13,10 @@
   .mission-banner { margin: -20px -20px 14px; padding: 16px 20px 14px; background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%); color: #fff; position: relative; overflow: hidden; }
   .mission-banner::after { content: ""; position: absolute; right: -34px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,0.14); }
   .mission-banner::before { content: ""; position: absolute; right: 70px; bottom: -50px; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,0.10); }
-  .mb-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+  .mb-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; position: relative; z-index: 1; }
+  .mb-top-right { display: flex; align-items: center; gap: 6px; }
+  .sound-toggle { background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.45); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 12px; cursor: pointer; }
+  .sound-toggle:active { transform: scale(0.95); }
   .badge { font-size: 11px; font-weight: 800; color: #e0f2fe; }
   .tag { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 12px; }
   .tag-step1 { background: #e0f2fe; color: #0369a1; }
@@ -260,7 +263,8 @@
   .btn-check { background: #6366f1; border-bottom-color: #4f46e5; }
   .btn-next { background: #10b981; border-bottom-color: #059669; }
   .btn-skip { background: #f1f5f9; color: #64748b; border-bottom-color: #cbd5e1; }
-  #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+
+  #fx-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99999; }
 </style>
 </head>
 <body>
@@ -284,7 +288,10 @@
   <div class="mission-banner">
     <div class="mb-top">
       <span id="badge-title" class="badge">Carrie Quiz</span>
-      <span id="tag" class="tag tag-step1">Step 1</span>
+      <div class="mb-top-right">
+        <button id="btn-sound" type="button" class="sound-toggle" onclick="toggleSound()">🔊 소리 ON</button>
+        <span id="tag" class="tag tag-step1">Step 1</span>
+      </div>
     </div>
     <div class="mb-title"><span id="mission-label">MISSION 1</span><span id="combo-badge" class="combo-badge" style="display:none;"></span></div>
     <div class="mb-sub">
@@ -452,14 +459,12 @@
     const P = PALETTE[kind] || PALETTE.neutral;
     let back = "", front = "", body = "", acc = "", extra = "", arms = "";
 
-    // ----- 몸
     body = `<path d="M22 122 Q22 96 60 96 Q98 96 98 122 Z" fill="${P.shirt}"/>`;
     if (kind === "boy") body += `<path d="M46 97 L60 109 L74 97 Z" fill="#fff"/>`;
     if (kind === "girl") body += `<path d="M48 97 Q60 107 72 97" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="60" cy="106" r="3" fill="#fde047"/>`;
     if (kind === "neutral") body += `<path d="M34 100 Q60 86 86 100 Q60 114 34 100Z" fill="${P.shirt2}"/><path d="M54 104 L53 116 M66 104 L67 116" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
     if (kind === "coach") body += `<path d="M50 97 L60 112 L70 97Z" fill="#fff"/><path d="M44 97 L60 120 L50 123 L36 101Z" fill="${P.shirt2}"/><path d="M76 97 L60 120 L70 123 L84 101Z" fill="${P.shirt2}"/>`;
 
-    // ----- 머리카락
     if (kind === "boy") {
       front = `<path d="M44 28 L50 9 L58 22 L67 7 L72 24 L80 12 L82 30Z" fill="${P.hair}"/><path d="M26 56 Q22 20 60 18 Q98 20 94 56 Q90 42 76 38 Q64 46 48 38 Q32 42 26 56Z" fill="${P.hair}"/>`;
     } else if (kind === "girl") {
@@ -473,7 +478,6 @@
       acc += `<circle cx="46" cy="60" r="11" fill="rgba(186,230,253,0.28)" stroke="#334155" stroke-width="2.6"/><circle cx="74" cy="60" r="11" fill="rgba(186,230,253,0.28)" stroke="#334155" stroke-width="2.6"/><path d="M57 59 Q60 56.5 63 59" stroke="#334155" stroke-width="2.4" fill="none"/><path d="M35 58 L29 55 M85 58 L91 55" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>`;
     }
 
-    // ----- 기분별 추가 요소
     if (m === "cheer") {
       arms = `<path d="M30 104 Q9 92 13 64" stroke="${P.shirt}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="13" cy="58" r="7" fill="${SKIN}"/><path d="M90 104 Q111 92 107 64" stroke="${P.shirt}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="107" cy="58" r="7" fill="${SKIN}"/>`;
       extra = sparkle(14, 26, 1.1, "#fde047", 0) + sparkle(106, 22, 1.3, "#fb7185", 0.3) + sparkle(100, 96, 0.9, "#38bdf8", 0.6);
@@ -570,309 +574,429 @@
     return "neutral";
   }
 
-  /* ---------- 효과음 + 폭죽 (풍성한 박수·환호·폭죽 + 아쉬운 히유우웅~) ---------- */
-  const SOUND_ON = true;
+  /* =====================================================
+   * 스튜디오 합성 효과음 (실제 박수갈채 + "와~!" + 폭죽 + 아쉬운 히-유우우웅~)
+   * ===================================================== */
+  let SOUND_ON = localStorage.getItem("carrie_sound") !== "off";
   const REDUCED_FX = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let _ac = null;
-  let _noiseBuf = null;
+  let _sfx = null;
+
+  function updateSoundBtn() {
+    const btn = document.getElementById("btn-sound");
+    if (btn) btn.textContent = SOUND_ON ? "🔊 소리 ON" : "🔇 소리 OFF";
+  }
+
+  function toggleSound() {
+    SOUND_ON = !SOUND_ON;
+    try { localStorage.setItem("carrie_sound", SOUND_ON ? "on" : "off"); } catch (e) {}
+    updateSoundBtn();
+    if (SOUND_ON) {
+      audioCtx();
+      playFx("right");
+    }
+  }
+
+  function normalizeBuf(data, peakTarget) {
+    let mx = 0;
+    for (let i = 0; i < data.length; i++) {
+      const a = Math.abs(data[i]);
+      if (a > mx) mx = a;
+    }
+    if (mx > 0) {
+      const g = peakTarget / mx;
+      for (let i = 0; i < data.length; i++) data[i] *= g;
+    }
+  }
+
+  function bakeApplauseCheerBuffer(ac) {
+    const sr = ac.sampleRate;
+    const dur = 1.85;
+    const len = Math.floor(sr * dur);
+    const buf = ac.createBuffer(1, len, sr);
+    const out = buf.getChannelData(0);
+
+    const clapTotal = 480;
+    for (let c = 0; c < clapTotal; c++) {
+      const progress = c / clapTotal;
+      const startSec = 0.02 + Math.pow(progress, 0.92) * 1.45 + (Math.random() - 0.5) * 0.03;
+      const startIdx = Math.max(0, Math.floor(startSec * sr));
+      const clapLen = Math.floor(sr * (0.045 + Math.random() * 0.035));
+      const crowdEnv = Math.sin(Math.min(1, progress * 1.2) * Math.PI * 0.82);
+      const amp = (0.14 + Math.random() * 0.14) * Math.max(0.2, crowdEnv);
+      const resonanceFreq = 750 + Math.random() * 950;
+      const w = (2 * Math.PI * resonanceFreq) / sr;
+      let y1 = 0, y2 = 0;
+      const r = 0.86 + Math.random() * 0.06;
+
+      for (let i = 0; i < clapLen && startIdx + i < len; i++) {
+        const t = i / clapLen;
+        const env = (t < 0.18 ? t / 0.18 : Math.exp(-(t - 0.18) * 5.2));
+        const white = Math.random() * 2 - 1;
+        const y0 = white + 2 * r * Math.cos(w) * y1 - r * r * y2;
+        y2 = y1; y1 = y0;
+        out[startIdx + i] += y0 * 0.14 * env * amp;
+      }
+    }
+
+    const voices = [
+      { f0: 261.63, f1: 329.63, amp: 0.22 },
+      { f0: 329.63, f1: 392.00, amp: 0.20 },
+      { f0: 392.00, f1: 523.25, amp: 0.18 },
+      { f0: 523.25, f1: 659.25, amp: 0.14 }
+    ];
+    voices.forEach((v, vi) => {
+      let phase = vi * 1.1;
+      let f1_y1 = 0, f1_y2 = 0, f2_y1 = 0, f2_y2 = 0;
+      const cheerEnd = Math.floor(sr * 1.15);
+      for (let i = 0; i < cheerEnd; i++) {
+        const sec = i / sr;
+        const p = sec / 1.15;
+        const pitchCurve = p < 0.25 ? (p / 0.25) : (1 - (p - 0.25) * 0.12);
+        const freq = v.f0 + (v.f1 - v.f0) * pitchCurve + Math.sin(sec * 34) * 3.5;
+        phase += (2 * Math.PI * freq) / sr;
+        const glottal = Math.sin(phase) * 0.65 + Math.sin(phase * 2) * 0.25 + Math.sin(phase * 3) * 0.12;
+
+        const form1 = 640 + 240 * Math.min(1, p * 3);
+        const w1 = (2 * Math.PI * form1) / sr;
+        const w2 = (2 * Math.PI * 1180) / sr;
+        const r1 = 0.92, r2 = 0.90;
+        const o1 = glottal + 2 * r1 * Math.cos(w1) * f1_y1 - r1 * r1 * f1_y2;
+        f1_y2 = f1_y1; f1_y1 = o1;
+        const o2 = glottal + 2 * r2 * Math.cos(w2) * f2_y1 - r2 * r2 * f2_y2;
+        f2_y2 = f2_y1; f2_y1 = o2;
+
+        const env = p < 0.14 ? (p / 0.14) : Math.exp(-(p - 0.14) * 2.1);
+        out[i] += (o1 * 0.06 + o2 * 0.04) * env * v.amp;
+      }
+    });
+
+    const chimeNotes = [
+      { f: 523.25, t: 0.00 },
+      { f: 659.25, t: 0.08 },
+      { f: 783.99, t: 0.16 },
+      { f: 1046.50, t: 0.24 }
+    ];
+    chimeNotes.forEach(n => {
+      const sIdx = Math.floor(n.t * sr);
+      const nLen = Math.floor(sr * 0.55);
+      for (let i = 0; i < nLen && sIdx + i < len; i++) {
+        const sec = i / sr;
+        const env = (sec < 0.015 ? sec / 0.015 : Math.exp(-(sec - 0.015) * 6.5));
+        const sig = Math.sin(2 * Math.PI * n.f * sec) * 0.7 + Math.sin(2 * Math.PI * n.f * 2 * sec) * 0.25;
+        out[sIdx + i] += sig * env * 0.22;
+      }
+    });
+
+    normalizeBuf(out, 0.88);
+    return buf;
+  }
+
+  function bakeFireworkBuffer(ac) {
+    const sr = ac.sampleRate;
+    const dur = 1.45;
+    const len = Math.floor(sr * dur);
+    const buf = ac.createBuffer(1, len, sr);
+    const out = buf.getChannelData(0);
+
+    let wPhase = 0;
+    const whistleLen = Math.floor(sr * 0.30);
+    for (let i = 0; i < whistleLen; i++) {
+      const p = i / whistleLen;
+      const f = 520 * Math.pow(2150 / 520, p);
+      wPhase += (2 * Math.PI * f) / sr;
+      const env = Math.sin(p * Math.PI) * 0.28;
+      out[i] += Math.sin(wPhase) * env;
+    }
+
+    const boomStart = Math.floor(sr * 0.29);
+    const boomLen = Math.floor(sr * 0.85);
+    let bPhase = 0;
+    let lp1 = 0, lp2 = 0;
+    for (let i = 0; i < boomLen && boomStart + i < len; i++) {
+      const p = i / boomLen;
+      const sec = i / sr;
+      const subF = 135 * Math.pow(30 / 135, Math.min(1, p * 2.4));
+      bPhase += (2 * Math.PI * subF) / sr;
+      const subEnv = sec < 0.015 ? sec / 0.015 : Math.exp(-(sec - 0.015) * 6.2);
+      const sub = Math.sin(bPhase) * subEnv * 0.85;
+
+      const white = Math.random() * 2 - 1;
+      const alpha = Math.max(0.015, 0.14 * (1 - p * 0.85));
+      lp1 += alpha * (white - lp1);
+      lp2 += alpha * (lp1 - lp2);
+      const rumbleEnv = sec < 0.02 ? sec / 0.02 : Math.exp(-(sec - 0.02) * 4.2);
+
+      out[boomStart + i] += sub + lp2 * rumbleEnv * 1.4;
+    }
+
+    const sparkStart = Math.floor(sr * 0.42);
+    const sparkLen = Math.floor(sr * 0.90);
+    let prevW = 0;
+    for (let i = 0; i < sparkLen && sparkStart + i < len; i++) {
+      const p = i / sparkLen;
+      const w = Math.random() * 2 - 1;
+      const hp = w - prevW;
+      prevW = w;
+      const shimmer = 0.5 + 0.5 * Math.sin(2 * Math.PI * 19 * (i / sr) + Math.sin(i * 0.002));
+      const env = Math.sin(p * Math.PI) * Math.exp(-p * 2.2) * 0.12 * shimmer;
+      out[sparkStart + i] += hp * env;
+    }
+
+    normalizeBuf(out, 0.90);
+    return buf;
+  }
+
+  function bakeSadHiyungBuffer(ac) {
+    const sr = ac.sampleRate;
+    const dur = 1.15;
+    const len = Math.floor(sr * dur);
+    const buf = ac.createBuffer(1, len, sr);
+    const out = buf.getChannelData(0);
+
+    let phase = 0;
+    for (let i = 0; i < len; i++) {
+      const sec = i / sr;
+      let freq, env;
+      if (sec < 0.15) {
+        const p = sec / 0.15;
+        freq = 740 + 140 * Math.sin(p * Math.PI * 0.65);
+        env = (p < 0.2 ? p / 0.2 : 1.0) * 0.72;
+      } else {
+        const p = (sec - 0.15) / 1.0;
+        const slide = Math.pow(p, 0.85);
+        const vib = p > 0.35 ? Math.sin(2 * Math.PI * 6.2 * sec) * (8 * (p - 0.35)) : 0;
+        freq = 880 * Math.pow(185 / 880, slide) + vib;
+        env = p < 0.72 ? (0.72 - p * 0.15) : (0.61 * (1 - (p - 0.72) / 0.28));
+      }
+      phase += (2 * Math.PI * freq) / sr;
+      const wave = Math.sin(phase) * 0.82 + Math.sin(phase * 2) * 0.15 - Math.sin(phase * 3) * 0.04;
+      out[i] = wave * Math.max(0, env);
+    }
+
+    normalizeBuf(out, 0.85);
+    return buf;
+  }
 
   function audioCtx() {
     try {
       if (!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
       if (_ac.state === "suspended") _ac.resume();
+      if (!_sfx && _ac) {
+        _sfx = {
+          applause: bakeApplauseCheerBuffer(_ac),
+          firework: bakeFireworkBuffer(_ac),
+          wrong: bakeSadHiyungBuffer(_ac)
+        };
+      }
       return _ac;
     } catch (e) { return null; }
   }
+
   document.addEventListener("pointerdown", () => { if (SOUND_ON) audioCtx(); }, { passive: true });
 
-  function getNoiseBuffer(ac) {
-    if (_noiseBuf && _noiseBuf.sampleRate === ac.sampleRate) return _noiseBuf;
-    const len = ac.sampleRate * 2;
-    const buf = ac.createBuffer(1, len, ac.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    _noiseBuf = buf;
-    return buf;
-  }
-
-  function tone(ac, type, f0, f1, t0, dur, vol) {
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(f0, t0);
-    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.025);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(ac.destination);
-    o.start(t0); o.stop(t0 + dur + 0.05);
-  }
-
-  // 1) 폭죽 발사 -> 저음 쾅! -> 타다닥 불꽃 파열음
-  function playFireworkSound(ac, t0, volumeScale) {
-    const v = volumeScale || 1;
-    // 발사 휘파람 (휘익~)
-    tone(ac, "sine", 420, 1380, t0, 0.22, 0.07 * v);
-
-    // 저음 폭발음 (쾅!)
-    const boomT = t0 + 0.20;
-    tone(ac, "sine", 145, 32, boomT, 0.45, 0.34 * v);
-    tone(ac, "triangle", 95, 28, boomT, 0.38, 0.22 * v);
-
-    const boomSrc = ac.createBufferSource();
-    boomSrc.buffer = getNoiseBuffer(ac);
-    const boomLp = ac.createBiquadFilter();
-    boomLp.type = "lowpass";
-    boomLp.frequency.setValueAtTime(420, boomT);
-    boomLp.frequency.exponentialRampToValueAtTime(90, boomT + 0.42);
-    const boomG = ac.createGain();
-    boomG.gain.setValueAtTime(0.0001, boomT);
-    boomG.gain.exponentialRampToValueAtTime(0.32 * v, boomT + 0.02);
-    boomG.gain.exponentialRampToValueAtTime(0.0001, boomT + 0.45);
-    boomSrc.connect(boomLp); boomLp.connect(boomG); boomG.connect(ac.destination);
-    boomSrc.start(boomT); boomSrc.stop(boomT + 0.48);
-
-    // 반짝이는 불꽃 파열 (타다닥~)
-    for (let i = 0; i < 16; i++) {
-      const ct = boomT + 0.08 + Math.random() * 0.65;
-      const dur = 0.03 + Math.random() * 0.03;
-      const src = ac.createBufferSource();
-      src.buffer = getNoiseBuffer(ac);
-      const hp = ac.createBiquadFilter();
-      hp.type = "bandpass";
-      hp.frequency.value = 2600 + Math.random() * 2400;
-      hp.Q.value = 1.4;
-      const g = ac.createGain();
-      const amp = (0.14 * v) * (1 - i / 20);
-      g.gain.setValueAtTime(0.0001, ct);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.01, amp), ct + 0.005);
-      g.gain.exponentialRampToValueAtTime(0.0001, ct + dur);
-      src.connect(hp); hp.connect(g); g.connect(ac.destination);
-      src.start(ct, Math.random() * 1.2, dur + 0.01);
-    }
-  }
-
-  // 2) 여러 사람이 함께 치는 입체 박수갈채 + "와~!" 환호성 + 팡파르
-  function playApplauseAndCheer(ac, t0, big) {
-    const clapCount = big ? 44 : 30;
-    const span = big ? 1.55 : 1.15;
-
-    for (let i = 0; i < clapCount; i++) {
-      const progress = i / clapCount;
-      const dt = progress * span + (Math.random() - 0.5) * 0.04;
-      const ct = Math.max(t0, t0 + dt);
-      const dur = 0.055 + Math.random() * 0.035;
-
-      const src = ac.createBufferSource();
-      src.buffer = getNoiseBuffer(ac);
-
-      const bp = ac.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.value = 950 + Math.random() * 1450; // 손바닥 크기별 음색 차이
-      bp.Q.value = 0.75 + Math.random() * 0.5;
-
-      // 박수가 커졌다가 자연스럽게 사그라드는 볼륨 곡선
-      const env = Math.sin(Math.min(1, progress * 1.15) * Math.PI * 0.85);
-      const vol = (0.16 + Math.random() * 0.12) * Math.max(0.25, env);
-
-      const g = ac.createGain();
-      g.gain.setValueAtTime(0.0001, ct);
-      g.gain.exponentialRampToValueAtTime(vol, ct + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, ct + dur);
-
-      src.connect(bp); bp.connect(g); g.connect(ac.destination);
-      src.start(ct, Math.random() * 1.2, dur + 0.01);
-    }
-
-    // "와~!" 함성 포먼트 합성 (따뜻한 모음 공명 + 상승 피치)
-    const cheerDur = big ? 0.95 : 0.72;
-    [261.6, 329.6, 392.0].forEach((baseF, idx) => {
-      const o = ac.createOscillator();
-      o.type = idx === 1 ? "sawtooth" : "triangle";
-      o.frequency.setValueAtTime(baseF * 0.92, t0 + 0.06);
-      o.frequency.exponentialRampToValueAtTime(baseF * 1.18, t0 + 0.24);
-      o.frequency.exponentialRampToValueAtTime(baseF * 1.08, t0 + cheerDur);
-
-      const f1 = ac.createBiquadFilter();
-      f1.type = "bandpass";
-      f1.frequency.setValueAtTime(620, t0 + 0.06);
-      f1.frequency.exponentialRampToValueAtTime(860, t0 + 0.28); // "우->아(와!)" 모음 변화
-      f1.Q.value = 2.4;
-
-      const g = ac.createGain();
-      g.gain.setValueAtTime(0.0001, t0 + 0.05);
-      g.gain.exponentialRampToValueAtTime(big ? 0.095 : 0.075, t0 + 0.18);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + cheerDur);
-
-      o.connect(f1); f1.connect(g); g.connect(ac.destination);
-      o.start(t0 + 0.05); o.stop(t0 + cheerDur + 0.05);
-    });
-
-    // 밝은 승리 팡파르 화음
-    const notes = big ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((f, i) => {
-      const nt = t0 + 0.04 + i * 0.075;
-      tone(ac, "triangle", f, f, nt, 0.34, 0.095);
-      tone(ac, "sine", f * 2, f * 2, nt, 0.26, 0.03);
-    });
-  }
-
-  // 3) 틀렸을 때: 훨씬 아쉽고 정감 있는 "히-유우우웅~ (한숨 + 처지는 슬라이드)"
-  function playDisappointedSound(ac, t0) {
-    // 1음: 살짝 기대했다가 꺾이는 "히-" (466Hz -> 494Hz -> 415Hz)
-    const o1 = ac.createOscillator(), g1 = ac.createGain();
-    o1.type = "triangle";
-    o1.frequency.setValueAtTime(440, t0);
-    o1.frequency.exponentialRampToValueAtTime(494, t0 + 0.08);
-    o1.frequency.exponentialRampToValueAtTime(415, t0 + 0.22);
-    g1.gain.setValueAtTime(0.0001, t0);
-    g1.gain.exponentialRampToValueAtTime(0.18, t0 + 0.03);
-    g1.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
-    o1.connect(g1); g1.connect(ac.destination);
-    o1.start(t0); o1.stop(t0 + 0.26);
-
-    // 2음: 길고 아쉽게 흘러내리는 "유우우우웅~" + 끝부분 미세 떨림(비브라토)
-    const s2 = t0 + 0.19;
-    const dur2 = 0.85;
-    const o2 = ac.createOscillator();
-    const oSub = ac.createOscillator();
-    const vib = ac.createOscillator();
-    const vibG = ac.createGain();
-    const lp = ac.createBiquadFilter();
-    const g2 = ac.createGain();
-
-    o2.type = "triangle";
-    oSub.type = "sine";
-    o2.frequency.setValueAtTime(392, s2);
-    o2.frequency.exponentialRampToValueAtTime(293.66, s2 + 0.26);
-    o2.frequency.exponentialRampToValueAtTime(220, s2 + 0.56);
-    o2.frequency.exponentialRampToValueAtTime(148, s2 + dur2);
-
-    oSub.frequency.setValueAtTime(196, s2);
-    oSub.frequency.exponentialRampToValueAtTime(146.83, s2 + 0.26);
-    oSub.frequency.exponentialRampToValueAtTime(110, s2 + 0.56);
-    oSub.frequency.exponentialRampToValueAtTime(74, s2 + dur2);
-
-    // 아쉬운 떨림(비브라토)
-    vib.type = "sine";
-    vib.frequency.value = 6.5;
-    vibG.gain.setValueAtTime(1, s2);
-    vibG.gain.linearRampToValueAtTime(9, s2 + dur2);
-    vib.connect(vibG);
-    vibG.connect(o2.frequency);
-
-    lp.type = "lowpass";
-    lp.frequency.setValueAtTime(950, s2);
-    lp.frequency.exponentialRampToValueAtTime(340, s2 + dur2);
-
-    g2.gain.setValueAtTime(0.0001, s2);
-    g2.gain.exponentialRampToValueAtTime(0.22, s2 + 0.05);
-    g2.gain.setValueAtTime(0.19, s2 + 0.45);
-    g2.gain.exponentialRampToValueAtTime(0.0001, s2 + dur2);
-
-    o2.connect(lp); oSub.connect(lp); lp.connect(g2); g2.connect(ac.destination);
-    o2.start(s2); oSub.start(s2); vib.start(s2);
-    o2.stop(s2 + dur2 + 0.05); oSub.stop(s2 + dur2 + 0.05); vib.stop(s2 + dur2 + 0.05);
-
-    // 부드러운 한숨 바람 소리 ("하아~")
-    const sighSrc = ac.createBufferSource();
-    sighSrc.buffer = getNoiseBuffer(ac);
-    const sighBp = ac.createBiquadFilter();
-    sighBp.type = "bandpass";
-    sighBp.frequency.setValueAtTime(680, s2 + 0.1);
-    sighBp.frequency.exponentialRampToValueAtTime(320, s2 + dur2);
-    sighBp.Q.value = 1.6;
-    const sighG = ac.createGain();
-    sighG.gain.setValueAtTime(0.0001, s2 + 0.1);
-    sighG.gain.exponentialRampToValueAtTime(0.06, s2 + 0.28);
-    sighG.gain.exponentialRampToValueAtTime(0.0001, s2 + dur2);
-    sighSrc.connect(sighBp); sighBp.connect(sighG); sighG.connect(ac.destination);
-    sighSrc.start(s2 + 0.1, 0, dur2);
+  function playBuf(ac, buffer, delaySec, gainVal) {
+    if (!buffer) return;
+    const src = ac.createBufferSource();
+    src.buffer = buffer;
+    const g = ac.createGain();
+    g.gain.value = gainVal;
+    src.connect(g);
+    g.connect(ac.destination);
+    src.start(ac.currentTime + (delaySec || 0));
   }
 
   function playSound(kind) {
     if (!SOUND_ON) return;
     const ac = audioCtx();
-    if (!ac) return;
-    const t = ac.currentTime + 0.01;
+    if (!ac || !_sfx) return;
+
     if (kind === "wrong") {
-      playDisappointedSound(ac, t);
+      playBuf(ac, _sfx.wrong, 0.01, 0.95);
     } else if (kind === "finale") {
-      playApplauseAndCheer(ac, t, true);
-      playFireworkSound(ac, t, 1.0);
-      playFireworkSound(ac, t + 0.35, 0.9);
-      playFireworkSound(ac, t + 0.72, 1.0);
+      playBuf(ac, _sfx.applause, 0.01, 1.0);
+      playBuf(ac, _sfx.firework, 0.02, 0.90);
+      playBuf(ac, _sfx.firework, 0.42, 0.85);
+      playBuf(ac, _sfx.firework, 0.85, 0.95);
     } else {
-      const big = combo >= 3;
-      playApplauseAndCheer(ac, t, big);
-      playFireworkSound(ac, t, big ? 1.0 : 0.85);
-      if (big) playFireworkSound(ac, t + 0.32, 0.9);
+      playBuf(ac, _sfx.applause, 0.01, 0.92);
+      playBuf(ac, _sfx.firework, 0.03, 0.85);
+      if (combo >= 3) playBuf(ac, _sfx.firework, 0.38, 0.85);
     }
   }
 
-  const FX = { parts: [], raf: 0 };
-  const FX_COLORS = ["#f87171", "#fbbf24", "#34d399", "#60a5fa", "#a78bfa", "#f472b6", "#fde047"];
+  /* =====================================================
+   * 고대비 2단 불꽃놀이 + 색종이 캔버스 (로켓 발사 → 궤적 폭발)
+   * ===================================================== */
+  const FX = { rockets: [], parts: [], raf: 0 };
+  const FX_COLORS = ["#e11d48", "#7c3aed", "#ea580c", "#059669", "#2563eb", "#d97706", "#db2777"];
+
   function fxCanvas() {
     const c = document.getElementById("fx-canvas");
-    if (c && (c.width !== innerWidth || c.height !== innerHeight)) { c.width = innerWidth; c.height = innerHeight; }
+    if (c && (c.width !== window.innerWidth || c.height !== window.innerHeight)) {
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+    }
     return c;
   }
+
   function spawnConfetti(n) {
-    for (let i = 0; i < n; i++) FX.parts.push({
-      x: Math.random() * innerWidth, y: -10, vx: (Math.random() - 0.5) * 3.5, vy: 2.2 + Math.random() * 3.2, g: 0.08,
-      life: 95 + Math.random() * 50, s: 6 + Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
-      color: FX_COLORS[i % FX_COLORS.length], shape: "rect"
-    });
+    const W = window.innerWidth;
+    for (let i = 0; i < n; i++) {
+      FX.parts.push({
+        x: Math.random() * W, y: -12,
+        vx: (Math.random() - 0.5) * 3.8, vy: 2.4 + Math.random() * 3.2, g: 0.07,
+        life: 105 + Math.random() * 45, maxLife: 150,
+        s: 8 + Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.28,
+        color: FX_COLORS[i % FX_COLORS.length], shape: "rect"
+      });
+    }
   }
+
   function spawnBurst(x, y, n) {
     const col1 = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
     const col2 = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
     for (let i = 0; i < n; i++) {
-      const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.2;
-      const sp = 2.2 + Math.random() * 5.8;
+      const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.18;
+      const ring = i % 2 === 0 ? 1.0 : 0.62;
+      const sp = (2.8 + Math.random() * 5.2) * ring;
+      const life = 55 + Math.random() * 25;
       FX.parts.push({
-        x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 0.09,
-        life: 50 + Math.random() * 28, s: 3.2 + Math.random() * 3.2, rot: 0, vr: 0,
-        color: i % 3 === 0 ? "#ffffff" : (i % 2 === 0 ? col1 : col2), shape: "dot"
+        x: x, y: y, prevX: x, prevY: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 0.085, drag: 0.97,
+        life: life, maxLife: life,
+        s: 3.6 + Math.random() * 2.4,
+        color: i % 4 === 0 ? "#f59e0b" : (i % 2 === 0 ? col1 : col2), shape: "spark"
       });
     }
   }
+
+  function launchRocket(startX, targetX, targetY, sparkCount) {
+    const startY = window.innerHeight - 10;
+    const frames = 16;
+    FX.rockets.push({
+      x: startX, y: startY, prevX: startX, prevY: startY,
+      vx: (targetX - startX) / frames,
+      vy: (targetY - startY) / frames,
+      life: frames,
+      sparkCount: sparkCount || 56,
+      color: FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)]
+    });
+  }
+
   function fxLoop() {
-    const c = fxCanvas(); if (!c) return;
+    const c = fxCanvas();
+    if (!c) return;
     const ctx = c.getContext("2d");
     ctx.clearRect(0, 0, c.width, c.height);
+
+    const nextRockets = [];
+    FX.rockets.forEach(rk => {
+      rk.prevX = rk.x;
+      rk.prevY = rk.y;
+      rk.x += rk.vx;
+      rk.y += rk.vy;
+      rk.life -= 1;
+
+      ctx.save();
+      ctx.strokeStyle = rk.color;
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(rk.prevX, rk.prevY);
+      ctx.lineTo(rk.x, rk.y);
+      ctx.stroke();
+
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(rk.x, rk.y, 4.5, 0, 6.283);
+      ctx.fill();
+      ctx.restore();
+
+      if (rk.life <= 0) {
+        spawnBurst(rk.x, rk.y, rk.sparkCount);
+      } else {
+        nextRockets.push(rk);
+      }
+    });
+    FX.rockets = nextRockets;
+
     FX.parts = FX.parts.filter(p => p.life > 0);
     FX.parts.forEach(p => {
-      p.vy += p.g; p.x += p.vx; p.y += p.vy; p.life -= 1; p.rot += p.vr;
-      ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 28));
-      ctx.fillStyle = p.color;
-      if (p.shape === "rect") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6); ctx.restore(); }
-      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.s / 2, 0, 6.283); ctx.fill(); }
+      p.prevX = p.x;
+      p.prevY = p.y;
+      if (p.drag) { p.vx *= p.drag; p.vy *= p.drag; }
+      p.vy += p.g;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= 1;
+      if (p.vr) p.rot += p.vr;
+
+      const alpha = Math.max(0, Math.min(1, p.life / 24));
+      ctx.globalAlpha = alpha;
+
+      if (p.shape === "rect") {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.58);
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.s;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(p.prevX, p.prevY);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.s * 0.42, 0, 6.283);
+        ctx.fill();
+      }
     });
     ctx.globalAlpha = 1;
-    if (FX.parts.length) FX.raf = requestAnimationFrame(fxLoop);
-    else { FX.raf = 0; ctx.clearRect(0, 0, c.width, c.height); }
+
+    if (FX.rockets.length || FX.parts.length) {
+      FX.raf = requestAnimationFrame(fxLoop);
+    } else {
+      FX.raf = 0;
+      ctx.clearRect(0, 0, c.width, c.height);
+    }
   }
-  function playFx(kind) {             // "right" | "wrong" | "finale"
+
+  function playFx(kind) { // "right" | "wrong" | "finale"
     playSound(kind);
     if (REDUCED_FX || kind === "wrong") return;
+    const W = window.innerWidth, H = window.innerHeight;
+
     if (kind === "finale") {
-      spawnConfetti(140);
-      for (let i = 0; i < 7; i++) {
+      spawnConfetti(130);
+      for (let i = 0; i < 8; i++) {
         setTimeout(() => {
-          spawnBurst(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.14 + Math.random() * 0.34), 48);
+          const tx = W * (0.16 + Math.random() * 0.68);
+          const ty = H * (0.16 + Math.random() * 0.28);
+          launchRocket(W * (0.2 + Math.random() * 0.6), tx, ty, 64);
           if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop);
-        }, i * 240);
+        }, i * 210);
       }
     } else if (combo >= 3) {
-      spawnBurst(innerWidth * 0.25, innerHeight * 0.28, 48);
-      spawnBurst(innerWidth * 0.75, innerHeight * 0.24, 48);
-      setTimeout(() => { spawnBurst(innerWidth * 0.5, innerHeight * 0.20, 52); if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop); }, 220);
       spawnConfetti(70);
+      launchRocket(W * 0.25, W * 0.24, H * 0.24, 60);
+      launchRocket(W * 0.75, W * 0.76, H * 0.22, 60);
+      setTimeout(() => {
+        launchRocket(W * 0.5, W * 0.5, H * 0.18, 68);
+        if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop);
+      }, 220);
     } else {
-      // 일반 정답에도 바로 폭죽 2발 + 색종이 발사
-      spawnBurst(innerWidth * 0.28, innerHeight * 0.28, 38);
-      setTimeout(() => { spawnBurst(innerWidth * 0.72, innerHeight * 0.24, 38); if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop); }, 180);
       spawnConfetti(45);
+      launchRocket(W * 0.30, W * 0.28, H * 0.26, 52);
+      setTimeout(() => {
+        launchRocket(W * 0.70, W * 0.72, H * 0.23, 52);
+        if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop);
+      }, 180);
     }
     if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop);
   }
@@ -940,7 +1064,7 @@
     const i = speechLines.length - 1;
     return `<button type="button" class="audio-btn" style="display:inline-flex; width:26px; height:26px; font-size:12px; margin-left:6px; vertical-align:middle;" onclick="speakLine(${i})">🔊</button>`;
   }
-  function speakLine(i) { speakText(speechLines[i]); }
+  function speakLine(i) { speakText(speechLines[i], STUDENT_KIND, "me"); }
 
   function notify(msg) {
     const box = document.getElementById("result-box");
@@ -955,36 +1079,79 @@
     return raw.replace(/위 대답/g, "아래 대답").replace(/A's response/g, "B's response below");
   }
 
-  /* ---------- 음성 합성 (말할 때 코치 입이 움직임) ---------- */
-  let bestEnVoice = null;
+  /* ---------- 음성 합성 (캐릭터 성별에 맞춘 자연스러운 남/여 목소리) ---------- */
+  let bestFemaleVoice = null;
+  let bestMaleVoice = null;
+
   function initVoices() {
     if (!('speechSynthesis' in window)) return;
     const voices = window.speechSynthesis.getVoices();
-    bestEnVoice = voices.find(v => v.name === 'Google US English')
-      || voices.find(v => v.name.includes('Samantha'))
-      || voices.find(v => v.lang && v.lang.startsWith('en-US'))
-      || voices.find(v => v.lang && v.lang.startsWith('en'));
+    if (!voices || !voices.length) return;
+
+    const enVoices = voices.filter(v => v.lang && /^en([-_]|$)/i.test(v.lang));
+    const pool = enVoices.length ? enVoices : voices;
+
+    const malePriority = [
+      v => /Microsoft (Guy|Andrew|Brian|Christopher|Eric|Steffan|Ryan) Online.*Natural/i.test(v.name),
+      v => v.name === 'Google UK English Male',
+      v => /\b(Aaron|Alex|Daniel|Arthur)\b/i.test(v.name),
+      v => /\b(David|Mark|Guy|George|Oliver|Matthew|Liam|Noah|James|Ryan|Reed)\b/i.test(v.name),
+      v => /en-(us|gb)-x-(iom|iol|tpd|gbd|rjs)/i.test(v.name),
+      v => /\bmale\b/i.test(v.name) && !/female/i.test(v.name)
+    ];
+    for (const test of malePriority) {
+      const hit = pool.find(test);
+      if (hit) { bestMaleVoice = hit; break; }
+    }
+
+    const femalePriority = [
+      v => /Microsoft (Ava|Emma|Jenny|Aria|Sonia|Libby) Online.*Natural/i.test(v.name),
+      v => v.name === 'Google US English',
+      v => v.name === 'Google UK English Female',
+      v => /\b(Samantha|Ava|Allison|Nicky|Karen|Moira|Tessa|Serena|Victoria|Kate)\b/i.test(v.name),
+      v => /\b(Zira|Hazel|Susan|Jenny|Aria)\b/i.test(v.name),
+      v => /en-(us|gb)-x-(sfg|tpf|gba)/i.test(v.name),
+      v => !bestMaleVoice || v.name !== bestMaleVoice.name
+    ];
+    for (const test of femalePriority) {
+      const hit = pool.find(test);
+      if (hit) { bestFemaleVoice = hit; break; }
+    }
   }
   if ('speechSynthesis' in window) {
     window.speechSynthesis.onvoiceschanged = initVoices;
     initVoices();
   }
 
-  function speakText(rawText) {
+  function speakText(rawText, charKind, slotRole) {
     if (!('speechSynthesis' in window) || !rawText) return;
     const clean = String(rawText).replace(/[가-힣ㄱ-ㅎㅏ-ㅣ]/g, "").replace(/["“”]/g, "").trim();
     if (!clean) return;
     try {
       window.speechSynthesis.cancel();
       if (typeof window.speechSynthesis.resume === "function") window.speechSynthesis.resume();
-      if (!bestEnVoice) initVoices();
+      if (!bestFemaleVoice || !bestMaleVoice) initVoices();
+
+      const wantMale = (charKind === "boy");
+      const chosenVoice = wantMale ? (bestMaleVoice || bestFemaleVoice) : (bestFemaleVoice || bestMaleVoice);
+
       const utter = new SpeechSynthesisUtterance(clean);
-      if (bestEnVoice) utter.voice = bestEnVoice;
-      utter.lang = 'en-US';
+      if (chosenVoice) {
+        utter.voice = chosenVoice;
+        utter.lang = chosenVoice.lang || 'en-US';
+      } else {
+        utter.lang = 'en-US';
+      }
       utter.rate = 0.94;
-      utter.onstart = () => coachTalk(true);
-      utter.onend = () => coachTalk(false);
-      utter.onerror = () => coachTalk(false);
+      utter.pitch = (wantMale && !bestMaleVoice) ? 0.85 : 1.0;
+
+      const animElId = slotRole === "me" ? "me-char-box" : "coach-box";
+      const animKind = slotRole === "me" ? STUDENT_KIND : COACH_KIND;
+      const restoreMood = slotRole === "me" ? "idle" : coachBase;
+
+      utter.onstart = () => setChar(animElId, animKind, "talk");
+      utter.onend = () => setChar(animElId, animKind, restoreMood);
+      utter.onerror = () => setChar(animElId, animKind, restoreMood);
       window.speechSynthesis.speak(utter);
     } catch (e) {}
   }
@@ -992,13 +1159,13 @@
   function speakPartner() {
     const q = activeList[currentIdx];
     if (!q) return;
-    speakText(q.type === "pair_match" ? "" : (q.partnerSpeech || ""));
+    speakText(q.type === "pair_match" ? "" : (q.partnerSpeech || ""), COACH_KIND, "coach");
   }
 
   function speakTargetHint() {
     const q = activeList[currentIdx];
     if (!q) return;
-    speakText(q.targetSentence || q.partnerSpeech || "");
+    speakText(q.targetSentence || q.partnerSpeech || "", STUDENT_KIND, "me");
   }
 
   /* ---------- 음성 인식 (기대 문장과 비교) ---------- */
@@ -1357,6 +1524,7 @@
     baseQuestions = res.items;
     finishProgress(() => {
       document.getElementById("badge-title").innerText = `Carrie Quiz • ${STUDENT_NAME} (#${res.round})`;
+      updateSoundBtn();
       document.getElementById("loading-card").style.display = "none";
       document.getElementById("quiz-card").style.display = "block";
       initialCardHTML = "";
@@ -1367,6 +1535,7 @@
   function initQuiz() {
     if (!initialCardHTML) initialCardHTML = document.getElementById("quiz-card").innerHTML;
     else document.getElementById("quiz-card").innerHTML = initialCardHTML;
+    updateSoundBtn();
     activeList = baseQuestions.map(q => ({ ...q }));
     currentIdx = 0;
     isReviewRound = false;
@@ -1577,7 +1746,7 @@
           document.querySelectorAll(".option-card").forEach(el => el.classList.remove("selected"));
           btn.classList.add("selected");
           selectedOptionIdx = idx;
-          speakText(opt.text);
+          speakText(opt.text, STUDENT_KIND, "me");
         };
         choiceArea.appendChild(btn);
       });
@@ -1602,7 +1771,7 @@
           document.querySelectorAll("#pair-left-list .pair-card").forEach(c => c.classList.remove("selected"));
           card.classList.add("selected");
           leftSelected = { card, id: item.id };
-          speakText(item.text);
+          speakText(item.text, COACH_KIND, "coach");
           checkPair();
         };
         leftList.appendChild(card);
