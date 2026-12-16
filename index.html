@@ -1027,93 +1027,60 @@
   let _curUtter = null;
   const ROBOT_VOICE_RE = /^(Reed|Eddy|Flo|Grandma|Grandpa|Rocko|Sandy|Shelley|Fred|Albert|Ralph|Junior|Kathy|Bahh|Bells|Boing|Bubbles|Cellos|Bad News|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/i;
 
+    let bestEnVoice = null;
+  const VOICE_GENDER = "auto"; // "auto"=코치 성별에 맞춤 | "male" | "female"  (여성 음성이 계속 어색하면 "male")
+
+  function guessGender(name) {
+    const n = String(name || "");
+    if (/\bfemale\b|aria|jenny|samantha|ava\b|zoe|allison|susan|karen|moira|tessa|serena|emma|michelle|sonia|libby|nicky|joanna|kendra|kimberly|salli|ivy|amy|olivia|nova/i.test(n)) return "female";
+    if (/\bmale\b|david|mark|guy|ryan|alex|daniel|fred|aaron|arthur|george|james|tom|oliver|brian|eric|roger|steffan|davis|christopher/i.test(n)) return "male";
+    return "";
+  }
+
+  function voiceScore(v, want) {
+    const n = v.name || "", l = String(v.lang || "").replace("_", "-");
+    if (!/^en/i.test(l)) return -1000;
+    let s = 0;
+    if (/en-US/i.test(l)) s += 30; else if (/en-GB|en-AU|en-CA/i.test(l)) s += 15; else s += 5;
+    if (/natural|neural|online/i.test(n)) s += 60;            // Edge/Windows의 자연스러운 음성
+    if (/premium|enhanced|siri/i.test(n)) s += 50;            // iPhone/Mac의 고음질 음성
+    if (/google/i.test(n)) s += 20;
+    if (v.localService === false) s += 10;
+    if (/compact|espeak|robot|novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|trinoids|whisper|zarvox/i.test(n)) s -= 100;
+    const g = guessGender(n);
+    if (want && g && g !== want) s -= 25;
+    return s;
+  }
+
   function initVoices() {
     if (!('speechSynthesis' in window)) return;
-    const voices = window.speechSynthesis.getVoices();
-    if (!voices || !voices.length) return;
-
-    const cleanEn = voices.filter(v => v.lang && /^en([-_]|$)/i.test(v.lang) && !ROBOT_VOICE_RE.test(v.name));
-    const pool = cleanEn.length ? cleanEn : voices.filter(v => v.lang && /^en/i.test(v.lang));
-
-    const malePriority = [
-      v => /Microsoft (Guy|Andrew|Brian|Christopher|Eric|Steffan|Ryan) Online.*Natural/i.test(v.name),
-      v => /(Enhanced|Premium|Siri)/i.test(v.name) && /\b(Aaron|Alex|Daniel|Evan|Nathan|Arthur|Oliver|Tom|Lee|Malcolm|Jamie|Rishi|Voice 2|Voice 4)\b/i.test(v.name),
-      v => v.name === 'Google UK English Male',
-      v => /\b(Aaron|Alex|Daniel|Evan|Nathan|Arthur|Oliver|Tom|David|Mark|Guy|George|Matthew|Liam|Noah|James|Ryan)\b/i.test(v.name),
-      v => /en-(us|gb)-x-(iom|iol|tpd|gbd|rjs)/i.test(v.name),
-      v => /\bmale\b/i.test(v.name) && !/female/i.test(v.name)
-    ];
-    bestMaleVoice = null;
-    for (const test of malePriority) {
-      const hit = pool.find(test);
-      if (hit) { bestMaleVoice = hit; break; }
-    }
-
-    // 딱딱한 Google US English를 최하위로 내리고 자연스러운 여성 음성을 우선 선택
-    const femalePriority = [
-      v => /Microsoft (Ava|Emma|Jenny|Aria|Sonia|Libby) Online.*Natural/i.test(v.name),
-      v => /(Enhanced|Premium|Siri)/i.test(v.name) && /\b(Ava|Zoe|Allison|Nicky|Samantha|Stephanie|Serena|Karen|Moira|Tessa|Kate|Matilda|Voice 1|Voice 3)\b/i.test(v.name),
-      v => /\b(Ava|Zoe|Allison|Nicky|Serena|Stephanie|Karen|Moira|Tessa)\b/i.test(v.name),
-      v => v.name === 'Google UK English Female',
-      v => /\b(Samantha|Kate|Martha|Catherine|Zira|Hazel|Susan|Jenny|Aria)\b/i.test(v.name),
-      v => /en-(us|gb)-x-(sfg|tpf|gba)/i.test(v.name),
-      v => v.name === 'Google US English',
-      v => !bestMaleVoice || v.name !== bestMaleVoice.name
-    ];
-    bestFemaleVoice = null;
-    for (const test of femalePriority) {
-      const hit = pool.find(test);
-      if (hit) { bestFemaleVoice = hit; break; }
-    }
-  }
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.onvoiceschanged = initVoices;
-    initVoices();
+    const voices = window.speechSynthesis.getVoices() || [];
+    const want = VOICE_GENDER === "auto" ? (COACH_KIND === "boy" ? "male" : (COACH_KIND === "girl" ? "female" : "")) : VOICE_GENDER;
+    let best = null, bestScore = -1e9;
+    voices.forEach(v => { const sc = voiceScore(v, want); if (sc > bestScore) { bestScore = sc; best = v; } });
+    bestEnVoice = (best && bestScore > -500) ? best : null;
   }
 
-  function speakText(rawText, charKind, slotRole) {
+  function speakText(rawText) {
     if (!('speechSynthesis' in window) || !rawText) return;
     const clean = String(rawText).replace(/[가-힣ㄱ-ㅎㅏ-ㅣ]/g, "").replace(/["“”]/g, "").trim();
     if (!clean) return;
-
     try {
-      clearTimeout(_ttsTimer);
-      const ss = window.speechSynthesis;
-      const needCancel = ss.speaking || ss.pending;
-      if (needCancel) ss.cancel();
-
-      const doSpeak = () => {
-        try {
-          if (typeof ss.resume === "function") ss.resume();
-          initVoices();
-
-          const wantMale = (charKind === "boy");
-          const chosenVoice = wantMale ? (bestMaleVoice || bestFemaleVoice) : (bestFemaleVoice || bestMaleVoice);
-
-          const utter = new SpeechSynthesisUtterance(clean);
-          _curUtter = utter; // Chrome GC로 인한 중단 방지
-          if (chosenVoice) {
-            utter.voice = chosenVoice;
-            utter.lang = chosenVoice.lang || 'en-US';
-          } else {
-            utter.lang = 'en-US';
-          }
-          utter.rate = 0.96;
-          utter.pitch = 1.0;
-
-          const animElId = slotRole === "me" ? "me-char-box" : "coach-box";
-          const animKind = slotRole === "me" ? STUDENT_KIND : COACH_KIND;
-          const restoreMood = slotRole === "me" ? "idle" : coachBase;
-
-          utter.onstart = () => setChar(animElId, animKind, "talk");
-          utter.onend = () => { setChar(animElId, animKind, restoreMood); _curUtter = null; };
-          utter.onerror = () => { setChar(animElId, animKind, restoreMood); _curUtter = null; };
-          ss.speak(utter);
-        } catch (e2) {}
-      };
-
-      if (needCancel) _ttsTimer = setTimeout(doSpeak, 70);
-      else doSpeak();
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      if (typeof synth.resume === "function") synth.resume();
+      initVoices();                                            // 코치 성별이 바뀌었을 수 있으니 매번 다시 고름
+      const chunks = (clean.match(/[^.!?;]+[.!?;]*/g) || [clean]).map(s => s.trim()).filter(Boolean);
+      chunks.forEach((txt, i) => {                             // 문장 단위로 나눠 읽으면 억양이 자연스럽고 중간에 끊기지 않음
+        const u = new SpeechSynthesisUtterance(txt);
+        if (bestEnVoice) u.voice = bestEnVoice;
+        u.lang = bestEnVoice ? bestEnVoice.lang : 'en-US';
+        u.rate = 0.92; u.pitch = 1.0; u.volume = 1;
+        if (i === 0) u.onstart = () => coachTalk(true);
+        if (i === chunks.length - 1) u.onend = () => coachTalk(false);
+        u.onerror = () => coachTalk(false);
+        synth.speak(u);
+      });
     } catch (e) {}
   }
 
@@ -1130,8 +1097,6 @@
   }
 
   /* ---------- 음성 인식 ---------- */
-  let recognition = null;
-  let isRecognizing = false;
 
   const CONTRACTIONS = {
     "i'm": "i am", "you're": "you are", "he's": "he is", "she's": "she is", "it's": "it is", "that's": "that is",
@@ -1255,23 +1220,38 @@
     }
   }
 
+    let recognition = null;
+  let isRecognizing = false;
+  let micSilenceTimer = null, micMaxTimer = null, micRetried = false, micRetryPending = false;
+
   function toggleSpeechRecognition() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     const statusEl = document.getElementById("mic-status");
-    const micBtn = document.getElementById("btn-mic");
     const ta = document.getElementById("speech-input");
     if (!SpeechRec) {
       statusEl.innerText = "ℹ️ 이 브라우저에서는 웹 마이크가 제한됩니다. 입력창을 눌러 스마트폰 키보드 마이크로 말씀하시거나 '전체 단어 드래그'를 눌러보세요.";
       ta.focus();
       return;
     }
-    if (isRecognizing && recognition) { recognition.stop(); return; }
+    if (isRecognizing && recognition) { micRetryPending = false; try { recognition.stop(); } catch (e) {} return; }
+    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}   // 코치 음성이 마이크에 섞이는 것 방지
+    micRetried = false; micRetryPending = false;
+    startRecognition_();
+  }
+
+  function startRecognition_() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const statusEl = document.getElementById("mic-status");
+    const micBtn = document.getElementById("btn-mic");
+    const ta = document.getElementById("speech-input");
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || "");
+    const stopSoon = (ms) => { clearTimeout(micSilenceTimer); micSilenceTimer = setTimeout(() => { try { recognition.stop(); } catch (e) {} }, ms); };
     try {
       recognition = new SpeechRec();
       recognition.lang = "en-US";
       recognition.interimResults = true;
       recognition.maxAlternatives = 5;
-      recognition.continuous = false;
+      recognition.continuous = !isIOS;      // 중간에 잠깐 쉬어도 끊기지 않음 (아이폰은 기기 한계로 제외)
 
       try {
         const GL = window.SpeechGrammarList || window.webkitSpeechGrammarList;
@@ -1286,19 +1266,21 @@
       recognition.onstart = () => {
         isRecognizing = true;
         micBtn.classList.add("listening");
-        ta.value = "";
-        highlightKeywords("");
+        if (!micRetried) { ta.value = ""; highlightKeywords(""); }
         react("listen");
-        statusEl.innerText = "🎙️ 듣고 있어요... 영어로 말해 보세요!";
+        statusEl.innerText = "🎙️ 듣고 있어요... 영어로 말해 보세요! (말을 멈추면 자동으로 끝나요)";
+        clearTimeout(micMaxTimer);
+        micMaxTimer = setTimeout(() => { try { recognition.stop(); } catch (e) {} }, 25000);
       };
+
       recognition.onresult = (event) => {
         const expected = getExpectedText();
         let finalText = "", interimText = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
+        for (let i = 0; i < event.results.length; i++) {
           const res = event.results[i];
           if (res.isFinal) {
             let bestAlt = res[0].transcript, bestScore = -1;
-            for (let a = 0; a < res.length; a++) {
+            for (let a = 0; a < res.length; a++) {      // 후보 5개 중 기대 문장에 가장 가까운 것을 선택
               const sc = expected ? sentenceMatch(res[a].transcript, expected).score : 0;
               if (sc > bestScore) { bestScore = sc; bestAlt = res[a].transcript; }
             }
@@ -1307,10 +1289,10 @@
             interimText += res[0].transcript + " ";
           }
         }
-        const text = (finalText || interimText).trim();
+        const text = (finalText + interimText).trim();
         ta.value = text;
         highlightKeywords(text);
-        if (finalText) {
+        if (finalText && !interimText) {
           const sm = expected ? sentenceMatch(text, expected) : null;
           const pct = sm ? Math.round(sm.score * 100) : null;
           statusEl.innerText = `✅ 인식: "${text}"` + (pct !== null ? ` · 일치도 ${pct}%` : "") +
@@ -1318,16 +1300,29 @@
         } else {
           statusEl.innerText = `🎙️ 듣는 중… "${text}"`;
         }
+        stopSoon(isIOS ? 1500 : 2200);                  // 마지막 말 뒤 침묵이 이어지면 자동 종료
       };
+
       recognition.onerror = async (e) => {
+        const code = e && e.error;
+        if (code === "no-speech" && !micRetried && !ta.value.trim()) {   // 목소리가 안 잡히면 한 번 자동 재시도
+          micRetried = true; micRetryPending = true;
+          statusEl.innerText = "ℹ️ 목소리가 잘 안 들려요. 한 번 더 들어 볼게요 — 마이크에 조금 더 가까이, 또렷하게 말해 주세요.";
+          return;
+        }
+        micRetryPending = false;
         const diag = await micDiagnose();
-        statusEl.innerText = micErrorMessage(e && e.error, diag);
+        statusEl.innerText = micErrorMessage(code, diag);
       };
+
       recognition.onend = () => {
+        clearTimeout(micSilenceTimer); clearTimeout(micMaxTimer);
         isRecognizing = false;
         micBtn.classList.remove("listening");
         react("idle");
+        if (micRetryPending) { micRetryPending = false; setTimeout(startRecognition_, 250); }
       };
+
       recognition.start();
     } catch (e) {
       statusEl.innerText = "ℹ️ 키보드 마이크나 '전체 단어 드래그' 버튼을 이용해 주세요.";
