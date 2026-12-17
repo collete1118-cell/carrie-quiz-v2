@@ -786,15 +786,15 @@
   function detectSceneMood(text, fallback) {
     const s = String(text || "");
     if (!s.trim()) return fallback || "idle";
-    if (/hurt|injur|pain|ache|backache|headache|stomachache|sick|hospital|broke my|crying|disaster|다쳤|다쳐|아파|아프|병원|큰일/i.test(s)) return "cry";
-    if (/angry|mad\b|furious|annoy|frustrat|unfair|ridiculous|rude|complain|fed up|can't stand|화나|화가|짜증|답답|열받/i.test(s)) return "angry";
-    if (/worry|worried|concern|sorry|apologize|sad|miss\b|missed|tired|exhaust|burnout|stress|tough|hard time|delay|late|issue|problem|bug|crash|fail|걱정|미안|죄송|피곤|힘들|속상|스트레스|지연|늦어/i.test(s)) return "sad";
-    if (/wow|unbelievable|no way|seriously\?|really\?|shock|surpris|incredible|amazing|can't believe|깜짝|놀라|대박|정말\?|진짜\?/i.test(s)) return "wow";
-    if (/hurry|urgent|asap|emergency|watch out|careful|deadline|급해|긴급|서둘|조심|당장|마감/i.test(s)) return "shout";
-    if (/haha|lol|funny|hilarious|joke|laugh|congrat|promot|awesome|celebrat|party|웃기|재밌|축하|승진|신나|최고/i.test(s)) return "laugh";
-    if (/secret|tip\b|between us|trust me|no problem|of course|anytime|my pleasure|sounds good|비밀|꿀팁|물론|문제없/i.test(s)) return "wink";
-    if (/great|good|nice|happy|glad|love|enjoy|excited|thanks|thank you|appreciate|wonderful|기쁘|좋아|감사|고마워|기대|반가/i.test(s)) return "happy";
-    if (/\?|why\b|how\b|what\b|when\b|where\b|who\b|wonder|not sure|maybe|consider|decide|option|궁금|물어|질문|어떻게|왜|고민|결정/i.test(s)) return "think";
+    if (/\b(hurt|injured|injury|pain|painful|ache|backache|headache|stomachache|toothache|sick|ill|hospital|crying|disaster)\b|broke my|다쳤|다쳐|아파|아프|병원|큰일/i.test(s)) return "cry";
+    if (/\b(angry|mad|furious|annoyed|annoying|frustrated|frustrating|unfair|ridiculous|rude|complain|complaining)\b|fed up|can't stand|화나|화가|짜증|답답|열받/i.test(s)) return "angry";
+    if (/\b(worry|worried|worrying|concern|concerned|sorry|apologize|sad|tired|exhausted|burnout|stress|stressed|tough|delay|delayed|late|issue|problem|bug|crash|fail|failed|busy|overwhelmed|regret)\b|hard time|no time|don't have time|can't make it|시간이 없|바빠|바쁘|못 가|걱정|미안|죄송|피곤|힘들|속상|스트레스|지연|늦어/i.test(s)) return "sad";
+    if (/\b(wow|unbelievable|shocked|shocking|surprised|surprising|incredible|amazing)\b|no way|seriously\?|really\?|can't believe|깜짝|놀라|대박|정말\?|진짜\?/i.test(s)) return "wow";
+    if (/\b(hurry|urgent|asap|emergency|deadline)\b|watch out|be careful|급해|긴급|서둘|조심|당장|마감/i.test(s)) return "shout";
+    if (/\b(haha|lol|funny|hilarious|joke|laugh|congrats|congratulations|promoted|promotion|awesome|celebrate|party)\b|웃기|재밌|축하|승진|신나|최고/i.test(s)) return "laugh";
+    if (/\b(secret|tip|anytime)\b|between us|trust me|no problem|of course|my pleasure|sounds good|count me in|비밀|꿀팁|물론|문제없/i.test(s)) return "wink";
+    if (/\b(great|good|nice|happy|glad|love|enjoy|excited|thanks|thank|appreciate|wonderful|free|lunch|dinner|coffee|weekend|vacation|trip|fun|sure)\b|have time|시간이 있|기쁘|좋아|감사|고마워|기대|반가|여유/i.test(s)) return "happy";
+    if (/\b(wonder|wondering|not sure|unsure|confused|confusing|hesitate|consider|considering|decide|deciding|option|options|stuck|no idea)\b|figure out|고민|헷갈|모르겠|결정|망설|어떻게 해야/i.test(s)) return "think";
     return fallback || "idle";
   }
 
@@ -1530,7 +1530,7 @@
   function loadQuestion() {
     const q = activeList[currentIdx];
     sceneCoachMood = q.coachMood || detectSceneMood(q.partnerSpeech, "idle");
-    sceneMeMood = q.studentMood || detectSceneMood((q.instruction || "") + " " + (q.targetSentence || ""), "think");
+    sceneMeMood = q.studentMood || detectSceneMood((q.instruction || "") + " " + (q.targetSentence || ""), "idle");
     react("idle");
     updateCombo();
     selectedOptionIdx = null; leftSelected = null; rightSelected = null;
