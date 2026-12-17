@@ -35,14 +35,14 @@
   /* ---------- 캐릭터 ---------- */
   .char-col { width: 96px; flex-shrink: 0; text-align: center; }
   .char-box { width: 96px; height: 96px; position: relative; }
-  .char-box svg { width: 100%; height: 100%; overflow: visible; transform-origin: 50% 90%; animation: idle 3.2s ease-in-out infinite; }
+  .char-box svg { width: 100%; height: 100%; overflow: visible; transform-origin: 50% 90%; animation: idle 3.2s ease-in-out infinite; display: block; }
   .char-box img { width: 100%; height: auto; display: block; transform-origin: 50% 90%; animation: idle 3.2s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(15,23,42,0.16)); user-select: none; -webkit-user-drag: none; pointer-events: none; }
   .char-name { font-size: 11px; font-weight: 800; color: #0369a1; background: #e0f2fe; border-radius: 10px; padding: 2px 9px; display: inline-block; margin-top: -4px; position: relative; }
-  .mood-happy svg, .mood-happy img { animation: bounce 0.55s ease 2; }
-  .mood-cheer svg { animation: jump 0.5s ease infinite; }
-  .mood-cheer img, .mood-wow img { animation: jump 0.5s ease 4; }
-  .mood-oops svg, .mood-oops img, .mood-sad img { animation: shake 0.5s ease 1; }
-  .mood-think svg { transform: rotate(-5deg); animation: none; }
+  .mood-happy svg, .mood-happy img, .mood-wink svg, .mood-wink img { animation: bounce 0.55s ease 2; }
+  .mood-cheer svg, .mood-laugh svg { animation: jump 0.5s ease infinite; }
+  .mood-cheer img, .mood-laugh img, .mood-wow img, .mood-wow svg, .mood-shout img, .mood-shout svg { animation: jump 0.5s ease 4; }
+  .mood-oops svg, .mood-oops img, .mood-sad img, .mood-sad svg, .mood-cry img, .mood-cry svg, .mood-angry img, .mood-angry svg { animation: shake 0.5s ease 1; }
+  .mood-think svg { transform: rotate(-4deg); animation: none; }
   .eyes { animation: blink 4.2s infinite; transform-origin: 60px 60px; }
   .talk-mouth { transform-box: fill-box; transform-origin: center; animation: talk 0.32s ease-in-out infinite; }
   .spark { animation: twinkle 0.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -58,18 +58,10 @@
   /* ---------- 대화 무대 ---------- */
   .dialogue-stage { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
   .dialogue-stage.question-build-stage { flex-direction: column-reverse; }
-
   .partner-row { display: flex; align-items: flex-end; gap: 10px; }
   .speech-bubble { position: relative; font-size: 14px; font-weight: 600; line-height: 1.5; }
-  .partner-row .speech-bubble {
-    flex: 1; min-width: 0; min-height: 64px; padding: 13px 15px; border-radius: 18px; border-bottom-left-radius: 4px;
-    background: #f0f9ff; border: 1.5px solid #bae6fd; color: #0f172a;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
-  .partner-row .speech-bubble::before {
-    content: ""; position: absolute; left: -8px; bottom: 14px;
-    border-width: 7px 8px 7px 0; border-style: solid; border-color: transparent #bae6fd transparent transparent;
-  }
+  .partner-row .speech-bubble { flex: 1; min-width: 0; min-height: 64px; padding: 13px 15px; border-radius: 18px; border-bottom-left-radius: 4px; background: #f0f9ff; border: 1.5px solid #bae6fd; color: #0f172a; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .partner-row .speech-bubble::before { content: ""; position: absolute; left: -8px; bottom: 14px; border-width: 7px 8px 7px 0; border-style: solid; border-color: transparent #bae6fd transparent transparent; }
 
   .me-wrap { position: relative; margin-top: 58px; }
   .me-char { position: absolute; right: 8px; top: -86px; width: 100px; height: 100px; z-index: 3; pointer-events: none; }
@@ -89,7 +81,6 @@
 
   .audio-btn { background: #0284c7; border: none; color: #fff; border-radius: 50%; width: 34px; height: 34px; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .audio-btn:active { transform: scale(0.92); }
-
   .awkward-box { background: #fef2f2; border: 1.5px dashed #fca5a5; color: #991b1b; padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
   .paraphrase-box { background: #f0fdf4; border: 1.5px dashed #86efac; color: #166534; padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
 
@@ -107,12 +98,7 @@
   .key-tag.hit { background: #dcfce7; color: #15803d; border-color: #16a34a; }
 
   .input-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
-  .speech-textarea {
-    flex: 1; min-width: 0; min-height: 66px; border: 2px solid #cbd5e1; border-radius: 12px; padding: 10px;
-    font-size: 16px; font-weight: 600; color: #0f172a; resize: vertical; line-height: 1.45; background: #fff;
-    -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none;
-    touch-action: manipulation; pointer-events: auto;
-  }
+  .speech-textarea { flex: 1; min-width: 0; min-height: 66px; border: 2px solid #cbd5e1; border-radius: 12px; padding: 10px; font-size: 16px; font-weight: 600; color: #0f172a; resize: vertical; line-height: 1.45; background: #fff; -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none; touch-action: manipulation; pointer-events: auto; }
   .speech-textarea:focus { outline: none; border-color: #0284c7; }
   .mic-btn { background: #0f172a; color: #fff; border: none; border-radius: 12px; width: 46px; height: 66px; font-size: 18px; cursor: pointer; flex-shrink: 0; }
   .mic-btn.listening { background: #dc2626; }
@@ -151,7 +137,7 @@
   .btn-skip { background: #e2e8f0; color: #475569; border-bottom: 4px solid #cbd5e1; flex: 1; }
   .btn-next { background: #16a34a; color: #fff; border-bottom: 4px solid #15803d; display: none; flex: 2; }
 
-  /* ---------- 결과 화면 ---------- */
+  /* ---------- 결과 & 로딩 화면 ---------- */
   .result-stage { display: flex; justify-content: center; align-items: flex-end; gap: 6px; margin: 4px 0 6px; }
   .result-stage .char-box { width: 120px; height: 120px; }
   .stars { font-size: 28px; letter-spacing: 4px; margin-bottom: 4px; }
@@ -162,8 +148,6 @@
   .eb-title { font-size: 12px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
   .eb-row { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px dashed #cbd5e1; color: #334155; }
   .eb-row:last-child { border-bottom: none; }
-
-  /* ---------- 로딩 (퍼센트) ---------- */
   .load-wrap { text-align: center; padding: 18px 8px 24px; }
   .load-wrap .char-box { width: 120px; height: 120px; margin: 0 auto 6px; }
   .load-bar { height: 14px; background: #e2e8f0; border-radius: 12px; overflow: hidden; margin: 14px 6px 6px; }
@@ -174,123 +158,101 @@
   .photo-mode .partner-row { align-items: stretch; }
   .photo-mode .partner-row .speech-bubble { min-height: 0; }
   .photo-mode .partner-row .speech-bubble::before { bottom: auto; top: 38px; }
-
-  .photo-mode .char-col,
-  .photo-mode .me-char { width: 84px; flex-shrink: 0; text-align: center; position: static; height: auto; }
-  .photo-mode .char-box,
-  .photo-mode .me-char .char-box { width: 84px; height: 84px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: center; border-radius: 16px; overflow: hidden; }
+  .photo-mode .char-col, .photo-mode .me-char { width: 84px; flex-shrink: 0; text-align: center; position: static; height: auto; }
+  .photo-mode .char-box, .photo-mode .me-char .char-box { width: 84px; height: 84px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: center; border-radius: 16px; overflow: hidden; }
   .photo-mode .char-box img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .photo-mode .char-box svg { width: 100%; height: 100%; }
   .photo-mode .char-name { margin-top: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .photo-mode .me-name { background: #fde68a; color: #92400e; }
-
   .photo-mode .me-wrap { margin-top: 0; }
   .photo-mode .me-card { padding: 14px; }
   .photo-mode .me-header-row { display: flex; align-items: stretch; gap: 10px; margin-bottom: 12px; }
-  .photo-mode .me-bubble {
-    flex: 1; min-width: 0; position: relative;
-    background: #fff; border: 1.5px solid #fcd34d; border-radius: 18px; border-bottom-right-radius: 4px;
-    padding: 12px 14px; display: flex; flex-direction: column; justify-content: center;
-  }
-  .photo-mode .me-bubble::after {
-    content: ""; position: absolute; right: -8px; top: 38px;
-    border-width: 7px 0 7px 8px; border-style: solid; border-color: transparent transparent transparent #fcd34d;
-  }
+  .photo-mode .me-bubble { flex: 1; min-width: 0; position: relative; background: #fff; border: 1.5px solid #fcd34d; border-radius: 18px; border-bottom-right-radius: 4px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; }
+  .photo-mode .me-bubble::after { content: ""; position: absolute; right: -8px; top: 38px; border-width: 7px 0 7px 8px; border-style: solid; border-color: transparent transparent transparent #fcd34d; }
   .photo-mode .me-wrap.question-mode .me-bubble { border-color: #a5b4fc; }
   .photo-mode .me-wrap.question-mode .me-bubble::after { border-left-color: #a5b4fc; }
   .photo-mode .me-bubble .speaker-tag { align-self: flex-start; }
-  .photo-mode .me-bubble .instruction-text {
-    background: transparent; border: none; padding: 0; margin: 2px 0 0;
-    font-size: 14px; font-weight: 700; color: #0f172a;
-  }
-
+  .photo-mode .me-bubble .instruction-text { background: transparent; border: none; padding: 0; margin: 2px 0 0; font-size: 14px; font-weight: 700; color: #0f172a; }
   .photo-mode .char-says { top: -10px; bottom: auto; right: 104px; }
-
   .photo-mode .load-wrap .char-box { width: 104px; height: 104px; margin: 0 auto 8px; }
   .photo-mode .result-stage .char-box { width: 112px; height: 112px; }
 
   @media (max-width: 380px) {
-    .char-col, .char-box { width: 76px; height: 76px; }
-    .me-char, .me-char .char-box { width: 76px; height: 76px; }
-    .me-char { top: -64px; }
-    .me-wrap { margin-top: 44px; }
-    .char-says { right: 88px; top: -50px; }
-    .mb-title { font-size: 22px; }
-
-    .photo-mode .char-col,
-    .photo-mode .me-char { width: 72px; }
-    .photo-mode .char-box,
-    .photo-mode .me-char .char-box { width: 72px; height: 72px; border-radius: 14px; }
-    .photo-mode .partner-row .speech-bubble::before,
-    .photo-mode .me-bubble::after { top: 32px; }
+    .char-col, .char-box, .me-char, .me-char .char-box { width: 76px; height: 76px; }
+    .me-char { top: -64px; } .me-wrap { margin-top: 44px; } .char-says { right: 88px; top: -50px; } .mb-title { font-size: 22px; }
+    .photo-mode .char-col, .photo-mode .me-char { width: 72px; }
+    .photo-mode .char-box, .photo-mode .me-char .char-box { width: 72px; height: 72px; border-radius: 14px; }
+    .photo-mode .partner-row .speech-bubble::before, .photo-mode .me-bubble::after { top: 32px; }
     .photo-mode .char-says { top: -10px; right: 92px; }
   }
 
-  /* ---------- 세련된 파스텔톤 테마 (라벤더 + 피치 크림) ---------- */
+  /* ---------- 성인 기본 파스텔톤 테마 (라벤더 + 피치 크림) ---------- */
   body { background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 260px); }
   .card { border-color: #e2e8f0; box-shadow: 0 16px 36px rgba(99, 102, 241, 0.08); }
-
   .mission-banner { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 60%, #a78bfa 100%); }
   .progress-bg { background: #ede9fe; }
   .progress-fill { background: linear-gradient(90deg, #818cf8, #c084fc); }
-
   .partner-row .speech-bubble { background: #f5f7ff; border-color: #c7d2fe; }
   .partner-row .speech-bubble::before { border-color: transparent #c7d2fe transparent transparent; }
-  .tag-a { background: #e0e7ff; color: #4338ca; }
-  .char-name { background: #e0e7ff; color: #4338ca; }
+  .tag-a, .char-name { background: #e0e7ff; color: #4338ca; }
   .audio-btn { background: #6366f1; }
-
   .me-card { background: #fffaf5; border-color: #fed7aa; }
   .photo-mode .me-bubble { background: #ffedd5; border-color: #fdba74; }
   .photo-mode .me-bubble::after { border-left-color: #fdba74; }
-  .tag-b-ans { background: #fed7aa; color: #9a3412; }
-  .photo-mode .me-name { background: #ffedd5; color: #9a3412; }
-
+  .tag-b-ans, .photo-mode .me-name { background: #ffedd5; color: #9a3412; }
   .me-wrap.question-mode .me-card { background: #f5f3ff; border-color: #ddd6fe; }
   .photo-mode .me-wrap.question-mode .me-bubble { background: #ede9fe; border-color: #c4b5fd; }
   .photo-mode .me-wrap.question-mode .me-bubble::after { border-left-color: #c4b5fd; }
-
   .slot { border-color: #a5b4fc; background: #ffffff; }
   .chip { border-color: #cbd5e1; border-bottom-color: #94a3b8; color: #334155; }
   .slot-chip { background: #6366f1; border-color: #4f46e5; border-bottom-color: #4338ca; }
-
   .btn-check { background: #6366f1; border-bottom-color: #4f46e5; }
   .btn-next { background: #10b981; border-bottom-color: #059669; }
   .btn-skip { background: #f1f5f9; color: #64748b; border-bottom-color: #cbd5e1; }
 
+  /* ---------- 건희(중학생) 전용 귀여운 캔디 파스텔 테마 ---------- */
+  body.kid-theme {
+    background-color: #e0f7ff;
+    background-image:
+      radial-gradient(rgba(255,255,255,0.85) 2.2px, transparent 2.2px),
+      radial-gradient(rgba(253,224,71,0.45) 2px, transparent 2px),
+      linear-gradient(160deg, #cffafe 0%, #e0f2fe 38%, #fef9c3 78%, #fce7f3 100%);
+    background-size: 32px 32px, 46px 46px, 100% 100%;
+    background-position: 0 0, 16px 16px, 0 0;
+  }
+  body.kid-theme .card { border: 3px solid #7dd3fc; border-radius: 30px; box-shadow: 0 18px 40px rgba(14, 165, 233, 0.16); }
+  body.kid-theme .mission-banner { background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 58%, #fbbf24 100%); }
+  body.kid-theme .mission-banner::after { background: rgba(255,255,255,0.22); box-shadow: -58px 26px 0 -22px rgba(255,255,255,0.2); }
+  body.kid-theme .progress-bg { background: #e0f2fe; height: 10px; }
+  body.kid-theme .progress-fill { background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24, #fb7185); }
+  body.kid-theme .partner-row .speech-bubble { background: #f0f9ff; border: 2px solid #7dd3fc; border-radius: 22px; border-bottom-left-radius: 6px; }
+  body.kid-theme .partner-row .speech-bubble::before { border-color: transparent #7dd3fc transparent transparent; }
+  body.kid-theme .tag-a, body.kid-theme .char-name { background: #bae6fd; color: #0369a1; }
+  body.kid-theme .audio-btn { background: #0ea5e9; }
+  body.kid-theme .me-card { background: #fefce8; border: 2px solid #fde047; border-radius: 22px; }
+  body.kid-theme.photo-mode .me-bubble { background: #fef9c3; border: 2px solid #facc15; border-radius: 22px; border-bottom-right-radius: 6px; }
+  body.kid-theme.photo-mode .me-bubble::after { border-left-color: #facc15; }
+  body.kid-theme .tag-b-ans, body.kid-theme.photo-mode .me-name { background: #fde047; color: #854d0e; }
+  body.kid-theme .char-says { border-color: #38bdf8; color: #0369a1; }
+  body.kid-theme .me-wrap.question-mode .me-card { background: #ecfdf5; border-color: #6ee7b7; }
+  body.kid-theme.photo-mode .me-wrap.question-mode .me-bubble { background: #d1fae5; border-color: #34d399; }
+  body.kid-theme.photo-mode .me-wrap.question-mode .me-bubble::after { border-left-color: #34d399; }
+  body.kid-theme .me-char .char-box, body.kid-theme #res-me { background: linear-gradient(180deg, #bae6fd 0%, #fef9c3 100%); border: 2px solid #7dd3fc; border-radius: 18px; }
+  body.kid-theme .slot { border-color: #38bdf8; border-radius: 16px; }
+  body.kid-theme .chip { border-color: #93c5fd; border-bottom-color: #38bdf8; border-radius: 12px; }
+  body.kid-theme .slot-chip { background: #0ea5e9; border-color: #0284c7; border-bottom-color: #0369a1; border-radius: 12px; }
+  body.kid-theme .btn-check { background: #0ea5e9; border-bottom-color: #0284c7; border-radius: 14px; }
+  body.kid-theme .btn-next { background: #10b981; border-bottom-color: #059669; border-radius: 14px; }
+  body.kid-theme .score-circle { background: #fef9c3; border-color: #facc15; color: #854d0e; }
+
   /* ---------- 고선명 DOM 폭죽 + 색종이 레이어 ---------- */
   #fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 99999; overflow: hidden; }
-  .fx-ring {
-    position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px;
-    border-radius: 50%; border: 5px solid var(--c);
-    box-shadow: 0 0 18px var(--c);
-    animation: fx-ring-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-  .fx-spark {
-    position: absolute; width: 14px; height: 6px; margin: -3px 0 0 -7px;
-    border-radius: 4px; background: var(--c);
-    box-shadow: 0 0 10px var(--c);
-    animation: fx-spark-fly var(--dur) cubic-bezier(0.12, 0.72, 0.28, 1) forwards;
-  }
-  .fx-confetti {
-    position: absolute; top: -24px; width: var(--w); height: var(--h);
-    border-radius: 2px; background: var(--c);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
-    animation: fx-confetti-fall var(--dur) linear var(--delay) forwards;
-  }
-  @keyframes fx-ring-pop {
-    0% { transform: scale(0.3); opacity: 1; }
-    100% { transform: scale(4.2); opacity: 0; }
-  }
-  @keyframes fx-spark-fly {
-    0% { transform: translate(0, 0) rotate(var(--ang)) scale(1.2); opacity: 1; }
-    65% { transform: translate(var(--dx), var(--dy)) rotate(var(--ang)) scale(1); opacity: 1; }
-    100% { transform: translate(var(--dx), calc(var(--dy) + 55px)) rotate(var(--ang)) scale(0.3); opacity: 0; }
-  }
-  @keyframes fx-confetti-fall {
-    0% { transform: translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg); opacity: 1; }
-    85% { opacity: 1; }
-    100% { transform: translate3d(var(--drift), 108vh, 0) rotateZ(var(--rz)) rotateX(var(--rx)); opacity: 0; }
-  }
+  .fx-ring { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 5px solid var(--c); box-shadow: 0 0 18px var(--c); animation: fx-ring-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .fx-spark { position: absolute; width: 14px; height: 6px; margin: -3px 0 0 -7px; border-radius: 4px; background: var(--c); box-shadow: 0 0 10px var(--c); animation: fx-spark-fly var(--dur) cubic-bezier(0.12, 0.72, 0.28, 1) forwards; }
+  .fx-confetti { position: absolute; top: -24px; width: var(--w); height: var(--h); border-radius: 2px; background: var(--c); box-shadow: 0 2px 4px rgba(0,0,0,0.12); animation: fx-confetti-fall var(--dur) linear var(--delay) forwards; }
+  @keyframes fx-ring-pop { 0% { transform: scale(0.3); opacity: 1; } 100% { transform: scale(4.2); opacity: 0; } }
+  @keyframes fx-spark-fly { 0% { transform: translate(0, 0) rotate(var(--ang)) scale(1.2); opacity: 1; } 65% { transform: translate(var(--dx), var(--dy)) rotate(var(--ang)) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 55px)) rotate(var(--ang)) scale(0.3); opacity: 0; } }
+  @keyframes fx-confetti-fall { 0% { transform: translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg); opacity: 1; } 85% { opacity: 1; } 100% { transform: translate3d(var(--drift), 108vh, 0) rotateZ(var(--rz)) rotateX(var(--rx)); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -333,7 +295,7 @@
     <div class="partner-row">
       <div class="char-col">
         <div id="coach-box" class="char-box"></div>
-        <span id="coach-name" class="char-name">Carrie쌤</span>
+        <span id="coach-name" class="char-name">Carrie</span>
       </div>
       <div class="speech-bubble">
         <div>
@@ -427,15 +389,17 @@
     return await res.json();
   }
 
+  function isKidStudent(name) {
+    return /건희|geonhee|gunhee/i.test(String(name || "").trim());
+  }
+
   let baseQuestions = [];
   let STUDENT_NAME = "";
   let STUDENT_LEVEL = "";
   let STUDENT_GOALS = "";
-  let STUDENT_KIND = CHAR_OVERRIDE === "boy" || CHAR_OVERRIDE === "girl" || CHAR_OVERRIDE === "neutral" ? CHAR_OVERRIDE : "neutral";
+  let STUDENT_KIND = ["boy", "girl", "neutral", "kid"].includes(CHAR_OVERRIDE) ? CHAR_OVERRIDE : "neutral";
 
-  /* =====================================================
-   * 캐릭터 (SVG)
-   * ===================================================== */
+  /* ---------- 캐릭터 (SVG — 건희 전용 중학생 소년 포함) ---------- */
   const SKIN = "#ffd9b8";
   const PALETTE = {
     boy:     { hair: "#3b2a20", shirt: "#38bdf8", shirt2: "#0ea5e9" },
@@ -448,16 +412,95 @@
     return `<path class="spark" style="animation-delay:${delay}s" transform="translate(${x} ${y}) scale(${s})" d="M0 -8 Q1 -1 8 0 Q1 1 0 8 Q-1 1 -8 0 Q-1 -1 0 -8Z" fill="${color}"/>`;
   }
 
+  function kidBoySVG(mood) {
+    const m = mood || "idle", hair = "#3b2820", skin = "#ffe0c4", hoodie = "#38bdf8", hoodieDark = "#0284c7";
+    const L = 46, R = 74, Y = 64;
+    const cuteEye = (cx, dy, rx, ry) =>
+      `<ellipse cx="${cx}" cy="${Y + dy}" rx="${rx}" ry="${ry}" fill="#1e293b"/>` +
+      `<circle cx="${cx + 2}" cy="${Y + dy - 2.2}" r="2.2" fill="#fff"/>` +
+      `<circle cx="${cx - 1.5}" cy="${Y + dy + 2}" r="1.1" fill="#fff" opacity="0.85"/>`;
+    const arcEye = (cx) => `<path d="M${cx - 6.5} ${Y + 2} Q${cx} ${Y - 7} ${cx + 6.5} ${Y + 2}" stroke="#1e293b" stroke-width="3.6" stroke-linecap="round" fill="none"/>`;
+    let eyes = "", mouth = "", brows = "", extra = "", arms = "";
+
+    if (m === "happy" || m === "cheer" || m === "laugh" || m === "shout") {
+      eyes = arcEye(L) + arcEye(R);
+      const wide = (m === "cheer" || m === "laugh" || m === "shout");
+      mouth = wide
+        ? `<path d="M49 77 Q60 95 71 77 Z" fill="#ef4444"/><path d="M54 85 Q60 91 66 85 Q60 81 54 85Z" fill="#fda4af"/>`
+        : `<path d="M51 77 Q60 88 69 77" stroke="#991b1b" stroke-width="3.2" stroke-linecap="round" fill="none"/>`;
+      if (wide) {
+        arms = `<path d="M29 108 Q10 92 14 66" stroke="${hoodie}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="14" cy="60" r="6.8" fill="${skin}"/>` +
+               `<path d="M91 108 Q110 92 106 66" stroke="${hoodie}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="106" cy="60" r="6.8" fill="${skin}"/>`;
+        extra = sparkle(16, 26, 1.2, "#facc15", 0) + sparkle(104, 24, 1.35, "#fb7185", 0.3) + sparkle(98, 92, 0.9, "#34d399", 0.6);
+      } else {
+        extra = sparkle(101, 28, 1.0, "#facc15", 0) + sparkle(20, 34, 0.75, "#34d399", 0.4);
+      }
+    } else if (m === "wink") {
+      eyes = cuteEye(L, 0, 4.8, 5.8) + arcEye(R);
+      mouth = `<path d="M52 78 Q60 87 69 76" stroke="#991b1b" stroke-width="3.2" stroke-linecap="round" fill="none"/>`;
+      extra = sparkle(100, 30, 1.0, "#facc15", 0.1);
+    } else if (m === "wow") {
+      eyes = `<circle cx="${L}" cy="${Y}" r="6.5" fill="#1e293b"/><circle cx="${L + 2}" cy="${Y - 2}" r="2.4" fill="#fff"/>` +
+             `<circle cx="${R}" cy="${Y}" r="6.5" fill="#1e293b"/><circle cx="${R + 2}" cy="${Y - 2}" r="2.4" fill="#fff"/>`;
+      mouth = `<ellipse cx="60" cy="81" rx="6.5" ry="7.5" fill="#ef4444"/><ellipse cx="60" cy="84" rx="4" ry="3.2" fill="#fda4af"/>`;
+      extra = sparkle(16, 24, 1.2, "#facc15", 0) + sparkle(104, 24, 1.2, "#38bdf8", 0.25);
+    } else if (m === "think" || m === "oops") {
+      eyes = cuteEye(L, -1, 4.6, 5.4) + cuteEye(R, -1, 4.6, 5.4);
+      brows = m === "oops"
+        ? `<path d="M38 54 L53 50" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/><path d="M67 50 L82 54" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/>`
+        : `<path d="M39 51 Q46 46 53 51" stroke="${hair}" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M67 53 L80 52" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/>`;
+      mouth = m === "oops"
+        ? `<path d="M52 81 Q56 76 60 80 Q64 84 68 79" stroke="#991b1b" stroke-width="2.8" stroke-linecap="round" fill="none"/>`
+        : `<path d="M54 81 Q60 77 66 81" stroke="#991b1b" stroke-width="2.8" stroke-linecap="round" fill="none"/>`;
+      extra = m === "oops"
+        ? `<path d="M95 40 Q100 48 95 54 Q90 48 95 40Z" fill="#38bdf8"/>`
+        : `<text x="93" y="34" font-size="23" font-weight="900" fill="#0ea5e9" font-family="sans-serif">?</text>`;
+    } else if (m === "angry") {
+      eyes = cuteEye(L, 0.5, 4.8, 5.4) + cuteEye(R, 0.5, 4.8, 5.4);
+      brows = `<path d="M38 51 L54 56" stroke="${hair}" stroke-width="3" stroke-linecap="round"/><path d="M66 56 L82 51" stroke="${hair}" stroke-width="3" stroke-linecap="round"/>`;
+      mouth = `<path d="M53 84 Q60 77 67 84" stroke="#991b1b" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+      extra = `<path d="M92 32 L98 38 M98 32 L92 38" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>`;
+    } else if (m === "sad" || m === "cry") {
+      eyes = cuteEye(L, 1.5, 4.5, 5.2) + cuteEye(R, 1.5, 4.5, 5.2);
+      brows = `<path d="M38 56 L53 50" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/><path d="M67 50 L82 56" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/>`;
+      mouth = m === "cry"
+        ? `<path d="M52 85 Q60 75 68 85 Z" fill="#ef4444"/>`
+        : `<path d="M53 84 Q60 77 67 84" stroke="#991b1b" stroke-width="2.8" stroke-linecap="round" fill="none"/>`;
+      extra = `<path d="M40 72 Q42 78 39 81 Q36 78 40 72Z" fill="#60a5fa"/><path d="M80 72 Q82 78 79 81 Q76 78 80 72Z" fill="#60a5fa"/>` +
+              (m === "cry" ? `<path d="M36 82 Q38 88 35 91 Q32 88 36 82Z" fill="#38bdf8"/><path d="M84 82 Q86 88 83 91 Q80 88 84 82Z" fill="#38bdf8"/>` : "");
+    } else if (m === "talk") {
+      eyes = `<g class="eyes">${cuteEye(L, 0, 4.8, 5.8)}${cuteEye(R, 0, 4.8, 5.8)}</g>`;
+      mouth = `<ellipse class="talk-mouth" cx="60" cy="80" rx="5.2" ry="5.6" fill="#dc2626"/>`;
+    } else if (m === "listen") {
+      eyes = `<g class="eyes">${cuteEye(L, 0, 5.2, 6.2)}${cuteEye(R, 0, 5.2, 6.2)}</g>`;
+      mouth = `<ellipse cx="60" cy="80" rx="3.8" ry="3.4" fill="#991b1b"/>`;
+      extra = `<path d="M23 62 Q21 20 60 20 Q99 20 97 62" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round"/><rect x="16" y="56" width="12" height="22" rx="6" fill="#f97316"/><rect x="92" y="56" width="12" height="22" rx="6" fill="#f97316"/>`;
+    } else {
+      eyes = `<g class="eyes">${cuteEye(L, 0, 4.8, 5.8)}${cuteEye(R, 0, 4.8, 5.8)}</g>`;
+      mouth = `<path d="M53 78 Q60 84 67 78" stroke="#991b1b" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+    }
+    const cheeks = `<ellipse cx="36" cy="75" rx="7" ry="4" fill="#fb7185" opacity="${m === "think" ? 0.4 : 0.52}"/><ellipse cx="84" cy="75" rx="7" ry="4" fill="#fb7185" opacity="${m === "think" ? 0.4 : 0.52}"/>`;
+    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      ${arms}
+      <path d="M22 122 Q24 96 60 96 Q96 96 98 122 Z" fill="${hoodie}"/>
+      <path d="M36 99 Q60 90 84 99 Q60 113 36 99Z" fill="${hoodieDark}"/>
+      <path d="M53 105 L52 117 M67 105 L68 117" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="52" cy="117" r="2.2" fill="#facc15"/><circle cx="68" cy="117" r="2.2" fill="#facc15"/>
+      <circle cx="25" cy="66" r="6.8" fill="${skin}"/><circle cx="95" cy="66" r="6.8" fill="${skin}"/>
+      <circle cx="60" cy="62" r="35" fill="${skin}"/>
+      <path d="M55 24 Q60 8 68 15 Q63 18 65 25Z" fill="${hair}"/>
+      <path d="M24 62 Q20 22 60 20 Q100 22 96 62 Q92 48 84 44 L80 54 Q74 44 66 43 L62 53 Q54 43 44 45 L40 54 Q32 46 24 62Z" fill="${hair}"/>
+      ${cheeks}${eyes}${brows}${mouth}${extra}
+    </svg>`;
+  }
+
   function eyesSVG(m) {
     const L = 46, R = 74, Y = 60;
-    const open = (dx, dy, rx, ry) => [L, R].map(x =>
-      `<ellipse cx="${x + dx}" cy="${Y + dy}" rx="${rx}" ry="${ry}" fill="#1e293b"/><circle cx="${x + dx + 1.6}" cy="${Y + dy - 1.8}" r="1.7" fill="#fff"/>`).join("");
-    const arc = [L, R].map(x =>
-      `<path d="M${x - 6} ${Y + 3} Q${x} ${Y - 6} ${x + 6} ${Y + 3}" stroke="#1e293b" stroke-width="3.4" stroke-linecap="round" fill="none"/>`).join("");
+    const open = (dx, dy, rx, ry) => [L, R].map(x => `<ellipse cx="${x + dx}" cy="${Y + dy}" rx="${rx}" ry="${ry}" fill="#1e293b"/><circle cx="${x + dx + 1.6}" cy="${Y + dy - 1.8}" r="1.7" fill="#fff"/>`).join("");
+    const arc = [L, R].map(x => `<path d="M${x - 6} ${Y + 3} Q${x} ${Y - 6} ${x + 6} ${Y + 3}" stroke="#1e293b" stroke-width="3.4" stroke-linecap="round" fill="none"/>`).join("");
     const brow = (d) => `<path d="${d}" stroke="#3b2a20" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
     switch (m) {
-      case "happy":
-      case "cheer": return arc;
+      case "happy": case "cheer": return arc;
       case "listen": return `<g class="eyes">${open(0, 0, 5, 6)}</g>`;
       case "oops": return open(0, 1, 4.2, 5) + brow("M37 54 L53 48") + brow("M67 48 L83 54");
       case "think": return open(2.5, -2, 4.2, 5) + brow("M38 49 Q46 43 54 49") + brow("M68 52 L80 52");
@@ -479,16 +522,14 @@
   }
 
   function charSVG(kind, mood) {
-    const m = mood || "idle";
-    const P = PALETTE[kind] || PALETTE.neutral;
+    if (kind === "kid") return kidBoySVG(mood);
+    const m = mood || "idle", P = PALETTE[kind] || PALETTE.neutral;
     let back = "", front = "", body = "", acc = "", extra = "", arms = "";
-
     body = `<path d="M22 122 Q22 96 60 96 Q98 96 98 122 Z" fill="${P.shirt}"/>`;
     if (kind === "boy") body += `<path d="M46 97 L60 109 L74 97 Z" fill="#fff"/>`;
     if (kind === "girl") body += `<path d="M48 97 Q60 107 72 97" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="60" cy="106" r="3" fill="#fde047"/>`;
     if (kind === "neutral") body += `<path d="M34 100 Q60 86 86 100 Q60 114 34 100Z" fill="${P.shirt2}"/><path d="M54 104 L53 116 M66 104 L67 116" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
     if (kind === "coach") body += `<path d="M50 97 L60 112 L70 97Z" fill="#fff"/><path d="M44 97 L60 120 L50 123 L36 101Z" fill="${P.shirt2}"/><path d="M76 97 L60 120 L70 123 L84 101Z" fill="${P.shirt2}"/>`;
-
     if (kind === "boy") {
       front = `<path d="M44 28 L50 9 L58 22 L67 7 L72 24 L80 12 L82 30Z" fill="${P.hair}"/><path d="M26 56 Q22 20 60 18 Q98 20 94 56 Q90 42 76 38 Q64 46 48 38 Q32 42 26 56Z" fill="${P.hair}"/>`;
     } else if (kind === "girl") {
@@ -501,48 +542,44 @@
       front = `<path d="M26 54 Q30 24 60 22 Q90 24 94 54 Q80 34 62 38 Q42 34 26 54Z" fill="${P.hair}"/>`;
       acc += `<circle cx="46" cy="60" r="11" fill="rgba(186,230,253,0.28)" stroke="#334155" stroke-width="2.6"/><circle cx="74" cy="60" r="11" fill="rgba(186,230,253,0.28)" stroke="#334155" stroke-width="2.6"/><path d="M57 59 Q60 56.5 63 59" stroke="#334155" stroke-width="2.4" fill="none"/><path d="M35 58 L29 55 M85 58 L91 55" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>`;
     }
-
     if (m === "cheer") {
       arms = `<path d="M30 104 Q9 92 13 64" stroke="${P.shirt}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="13" cy="58" r="7" fill="${SKIN}"/><path d="M90 104 Q111 92 107 64" stroke="${P.shirt}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="107" cy="58" r="7" fill="${SKIN}"/>`;
       extra = sparkle(14, 26, 1.1, "#fde047", 0) + sparkle(106, 22, 1.3, "#fb7185", 0.3) + sparkle(100, 96, 0.9, "#38bdf8", 0.6);
-    } else if (m === "happy") {
-      extra = sparkle(100, 26, 0.9, "#fde047", 0);
-    } else if (m === "oops") {
-      extra = `<path d="M92 36 Q97 44 92 49 Q87 44 92 36Z" fill="#7dd3fc"/>`;
-    } else if (m === "think") {
-      extra = `<text x="92" y="30" font-size="24" font-weight="800" fill="#64748b" font-family="sans-serif">?</text>`;
-    } else if (m === "listen") {
-      extra = `<path d="M24 58 Q22 20 60 20 Q98 20 96 58" stroke="#334155" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="17" y="54" width="13" height="23" rx="6.5" fill="#ef4444"/><rect x="90" y="54" width="13" height="23" rx="6.5" fill="#ef4444"/>`;
-    }
-
-    const cheeks = (m === "oops" || m === "think") ? "" :
-      `<ellipse cx="37" cy="72" rx="6" ry="3.6" fill="#fda4af" opacity="0.65"/><ellipse cx="83" cy="72" rx="6" ry="3.6" fill="#fda4af" opacity="0.65"/>`;
-
-    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      ${arms}${back}${body}
-      <circle cx="26" cy="62" r="6.5" fill="${SKIN}"/><circle cx="94" cy="62" r="6.5" fill="${SKIN}"/>
-      <circle cx="60" cy="58" r="34" fill="${SKIN}"/>
-      ${cheeks}${front}${eyesSVG(m)}${acc}${mouthSVG(m)}${extra}
-    </svg>`;
+    } else if (m === "happy") extra = sparkle(100, 26, 0.9, "#fde047", 0);
+    else if (m === "oops") extra = `<path d="M92 36 Q97 44 92 49 Q87 44 92 36Z" fill="#7dd3fc"/>`;
+    else if (m === "think") extra = `<text x="92" y="30" font-size="24" font-weight="800" fill="#64748b" font-family="sans-serif">?</text>`;
+    else if (m === "listen") extra = `<path d="M24 58 Q22 20 60 20 Q98 20 96 58" stroke="#334155" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="17" y="54" width="13" height="23" rx="6.5" fill="#ef4444"/><rect x="90" y="54" width="13" height="23" rx="6.5" fill="#ef4444"/>`;
+    const cheeks = (m === "oops" || m === "think") ? "" : `<ellipse cx="37" cy="72" rx="6" ry="3.6" fill="#fda4af" opacity="0.65"/><ellipse cx="83" cy="72" rx="6" ry="3.6" fill="#fda4af" opacity="0.65"/>`;
+    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${arms}${back}${body}<circle cx="26" cy="62" r="6.5" fill="${SKIN}"/><circle cx="94" cy="62" r="6.5" fill="${SKIN}"/><circle cx="60" cy="58" r="34" fill="${SKIN}"/>${cheeks}${front}${eyesSVG(m)}${acc}${mouthSVG(m)}${extra}</svg>`;
   }
 
-  /* ---------- 일러스트 캐릭터(사진형) ---------- */
+  /* ---------- 일러스트 캐릭터(사진형) : chars/ 전체 표정 연동 + 안전 폴백 ---------- */
   let SPRITES_OK = true;
   let COACH_KIND = "girl";
   const SPRITE_KINDS = { boy: 1, girl: 1 };
-  const SPRITE_MAP = { idle: "idle", happy: "happy", cheer: "laugh", wink: "wink", think: "think", oops: "think", sad: "sad", wow: "wow", listen: "idle", talk: "idle" };
-  const SVG_MOOD_FALLBACK = { wink: "happy", wow: "cheer", sad: "oops" };
+  const SPRITE_MAP = {
+    idle: "idle", happy: "happy", cheer: "laugh", laugh: "laugh",
+    wink: "wink", wow: "wow", shout: "shout",
+    think: "think", oops: "sad", sad: "sad", cry: "cry", angry: "angry",
+    listen: "think", talk: "happy"
+  };
+  const SVG_MOOD_FALLBACK = { wink: "happy", wow: "cheer", sad: "oops", cry: "oops", shout: "cheer", angry: "oops", laugh: "cheer" };
 
-  function spriteSrc(kind, mood) { return `chars/${kind}_${SPRITE_MAP[mood] || "idle"}.webp`; }
+  function spriteSrc(kind, mood) {
+    let file = SPRITE_MAP[mood] || "idle";
+    if (kind === "boy" && file === "angry") file = "sad";
+    return `chars/${kind}_${file}.webp`;
+  }
 
   function preloadSprites() {
-    ["boy", "girl"].forEach(k => ["idle", "happy", "laugh", "wink", "think", "wow", "sad"].forEach(n => {
+    ["boy", "girl"].forEach(k => ["idle", "happy", "laugh", "wink", "think", "wow", "sad", "cry", "shout"].forEach(n => {
       const im = new Image(); im.src = `chars/${k}_${n}.webp`;
     }));
+    const ga = new Image(); ga.src = "chars/girl_angry.webp";
   }
 
   function rerenderCharacters() {
-    setChar("load-char", "girl", "happy");
+    setChar("load-char", STUDENT_KIND === "kid" ? "kid" : "girl", "happy");
     if (document.getElementById("me-char-box")) react("idle");
   }
 
@@ -561,15 +598,16 @@
         img = document.createElement("img");
         img.alt = "";
         img.draggable = false;
-        img.onerror = () => {
-          if (!SPRITES_OK) return;
-          SPRITES_OK = false;
-          document.body.classList.remove("photo-mode");
-          rerenderCharacters();
-        };
         el.innerHTML = "";
         el.appendChild(img);
       }
+      img.onerror = () => {
+        if (img.src.indexOf("_idle.webp") === -1) { img.src = `chars/${kind}_idle.webp`; return; }
+        if (!SPRITES_OK) return;
+        SPRITES_OK = false;
+        document.body.classList.remove("photo-mode");
+        rerenderCharacters();
+      };
       img.src = spriteSrc(kind, mood);
 
       if (mood === "talk") {
@@ -581,15 +619,19 @@
         }, 220);
       }
     } else {
-      if (boxId === "me-char-box") document.body.classList.remove("photo-mode");
-      el.innerHTML = charSVG(kind, SVG_MOOD_FALLBACK[mood] || mood);
+      if (kind === "kid" && SPRITES_OK) document.body.classList.add("photo-mode");
+      else if (boxId === "me-char-box" && !SPRITE_KINDS[COACH_KIND]) document.body.classList.remove("photo-mode");
+      el.innerHTML = charSVG(kind, kind === "kid" ? mood : (SVG_MOOD_FALLBACK[mood] || mood));
     }
   }
+
   function updateCoach() {
-    COACH_KIND = STUDENT_KIND === "boy" ? "girl" : (STUDENT_KIND === "girl" ? "boy" : "coach");
+    COACH_KIND = (STUDENT_KIND === "boy" || STUDENT_KIND === "kid") ? "girl" : (STUDENT_KIND === "girl" ? "boy" : "coach");
     const n = document.getElementById("coach-name");
-    if (n) n.textContent = (COACH_KIND === "coach") ? "Carrie쌤" : "Coach";
+    if (n) n.textContent = "Carrie";
   }
+
+  function applyTheme() { document.body.classList.toggle("kid-theme", STUDENT_KIND === "kid"); }
 
   function kindFromGender(g) {
     const s = String(g || "").trim().toLowerCase();
@@ -598,60 +640,34 @@
     return "neutral";
   }
 
-  /* =====================================================
-   * 끊김 없는 HTMLAudio WAV 효과음 엔진
-   * ===================================================== */
+  /* ---------- 끊김 없는 HTMLAudio WAV 효과음 엔진 ---------- */
   let SOUND_ON = localStorage.getItem("carrie_sound") !== "off";
   const SFX_SR = 22050;
-  let SFX_POOL = null;
-  let SFX_UNLOCKED = false;
+  let SFX_POOL = null, SFX_UNLOCKED = false;
 
   function updateSoundBtn() {
     const btn = document.getElementById("btn-sound");
     if (btn) btn.textContent = SOUND_ON ? "🔊 소리 ON" : "🔇 소리 OFF";
   }
-
   function toggleSound() {
     SOUND_ON = !SOUND_ON;
     try { localStorage.setItem("carrie_sound", SOUND_ON ? "on" : "off"); } catch (e) {}
     updateSoundBtn();
-    if (SOUND_ON) {
-      initSfxPool();
-      playFx("right");
-    }
+    if (SOUND_ON) { initSfxPool(); playFx("right"); }
   }
-
   function normalizePcm(data, peak) {
     let mx = 0;
-    for (let i = 0; i < data.length; i++) {
-      const a = Math.abs(data[i]);
-      if (a > mx) mx = a;
-    }
-    if (mx > 0) {
-      const g = peak / mx;
-      for (let i = 0; i < data.length; i++) data[i] *= g;
-    }
+    for (let i = 0; i < data.length; i++) { const a = Math.abs(data[i]); if (a > mx) mx = a; }
+    if (mx > 0) { const g = peak / mx; for (let i = 0; i < data.length; i++) data[i] *= g; }
     return data;
   }
-
   function encodeWavUrl(samples, sr) {
-    const dataBytes = samples.length * 2;
-    const buf = new ArrayBuffer(44 + dataBytes);
-    const view = new DataView(buf);
+    const dataBytes = samples.length * 2, buf = new ArrayBuffer(44 + dataBytes), view = new DataView(buf);
     const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
-    writeStr(0, "RIFF");
-    view.setUint32(4, 36 + dataBytes, true);
-    writeStr(8, "WAVE");
-    writeStr(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sr, true);
-    view.setUint32(28, sr * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeStr(36, "data");
-    view.setUint32(40, dataBytes, true);
+    writeStr(0, "RIFF"); view.setUint32(4, 36 + dataBytes, true); writeStr(8, "WAVE"); writeStr(12, "fmt ");
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    writeStr(36, "data"); view.setUint32(40, dataBytes, true);
     let offset = 44;
     for (let i = 0; i < samples.length; i++) {
       const s = Math.max(-1, Math.min(1, samples[i]));
@@ -660,116 +676,76 @@
     }
     return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
   }
-
   function addFireworkToPcm(out, sr, startSec, gain) {
-    const base = Math.floor(startSec * sr);
-    const len = out.length;
-
+    const base = Math.floor(startSec * sr), len = out.length;
     let wp = 0;
     const wLen = Math.floor(sr * 0.25);
     for (let i = 0; i < wLen && base + i < len; i++) {
-      const p = i / wLen;
-      const f = 520 * Math.pow(2100 / 520, p);
+      const p = i / wLen, f = 520 * Math.pow(2100 / 520, p);
       wp += (2 * Math.PI * f) / sr;
       out[base + i] += Math.sin(wp) * Math.sin(p * Math.PI) * 0.22 * gain;
     }
-
-    const bStart = base + Math.floor(sr * 0.24);
-    const bLen = Math.floor(sr * 0.72);
+    const bStart = base + Math.floor(sr * 0.24), bLen = Math.floor(sr * 0.72);
     let bp = 0, lp1 = 0, lp2 = 0;
     for (let i = 0; i < bLen && bStart + i < len; i++) {
-      const p = i / bLen;
-      const sec = i / sr;
-      const subF = 135 * Math.pow(30 / 135, Math.min(1, p * 2.4));
+      const p = i / bLen, sec = i / sr, subF = 135 * Math.pow(30 / 135, Math.min(1, p * 2.4));
       bp += (2 * Math.PI * subF) / sr;
       const subEnv = sec < 0.015 ? sec / 0.015 : Math.exp(-(sec - 0.015) * 6.5);
-      const w = Math.random() * 2 - 1;
-      const alpha = Math.max(0.02, 0.16 * (1 - p * 0.85));
-      lp1 += alpha * (w - lp1);
-      lp2 += alpha * (lp1 - lp2);
+      const w = Math.random() * 2 - 1, alpha = Math.max(0.02, 0.16 * (1 - p * 0.85));
+      lp1 += alpha * (w - lp1); lp2 += alpha * (lp1 - lp2);
       const rEnv = sec < 0.02 ? sec / 0.02 : Math.exp(-(sec - 0.02) * 4.5);
       out[bStart + i] += (Math.sin(bp) * subEnv * 0.75 + lp2 * rEnv * 1.3) * gain;
     }
   }
-
   function addApplauseCheerToPcm(out, sr, durSec, clapCount) {
     const len = out.length;
     for (let c = 0; c < clapCount; c++) {
       const progress = c / clapCount;
-      const startSec = 0.02 + Math.pow(progress, 0.92) * (durSec - 0.35) + (Math.random() - 0.5) * 0.03;
-      const startIdx = Math.max(0, Math.floor(startSec * sr));
+      const startIdx = Math.max(0, Math.floor((0.02 + Math.pow(progress, 0.92) * (durSec - 0.35) + (Math.random() - 0.5) * 0.03) * sr));
       const clapLen = Math.floor(sr * (0.045 + Math.random() * 0.03));
-      const crowdEnv = Math.sin(Math.min(1, progress * 1.2) * Math.PI * 0.82);
-      const amp = (0.14 + Math.random() * 0.12) * Math.max(0.22, crowdEnv);
-      const freq = 760 + Math.random() * 900;
-      const w = (2 * Math.PI * freq) / sr;
+      const amp = (0.14 + Math.random() * 0.12) * Math.max(0.22, Math.sin(Math.min(1, progress * 1.2) * Math.PI * 0.82));
+      const w = (2 * Math.PI * (760 + Math.random() * 900)) / sr, r = 0.86 + Math.random() * 0.05;
       let y1 = 0, y2 = 0;
-      const r = 0.86 + Math.random() * 0.05;
       for (let i = 0; i < clapLen && startIdx + i < len; i++) {
-        const t = i / clapLen;
-        const env = t < 0.18 ? t / 0.18 : Math.exp(-(t - 0.18) * 5.2);
+        const t = i / clapLen, env = t < 0.18 ? t / 0.18 : Math.exp(-(t - 0.18) * 5.2);
         const y0 = (Math.random() * 2 - 1) + 2 * r * Math.cos(w) * y1 - r * r * y2;
         y2 = y1; y1 = y0;
         out[startIdx + i] += y0 * 0.14 * env * amp;
       }
     }
-
-    const voices = [
-      { f0: 261.63, f1: 329.63, amp: 0.22 },
-      { f0: 329.63, f1: 392.00, amp: 0.20 },
-      { f0: 392.00, f1: 523.25, amp: 0.17 },
-      { f0: 523.25, f1: 659.25, amp: 0.13 }
-    ];
-    voices.forEach((v, vi) => {
+    [{ f0: 261.63, f1: 329.63, amp: 0.22 }, { f0: 329.63, f1: 392.00, amp: 0.20 }, { f0: 392.00, f1: 523.25, amp: 0.17 }, { f0: 523.25, f1: 659.25, amp: 0.13 }].forEach((v, vi) => {
       let ph = vi * 1.1, f1a = 0, f1b = 0;
       const cEnd = Math.min(len, Math.floor(sr * 1.1));
       for (let i = 0; i < cEnd; i++) {
-        const sec = i / sr;
-        const p = sec / 1.1;
-        const pitchCurve = p < 0.25 ? p / 0.25 : 1 - (p - 0.25) * 0.12;
-        const freq = v.f0 + (v.f1 - v.f0) * pitchCurve + Math.sin(sec * 34) * 3;
-        ph += (2 * Math.PI * freq) / sr;
+        const sec = i / sr, p = sec / 1.1, pitchCurve = p < 0.25 ? p / 0.25 : 1 - (p - 0.25) * 0.12;
+        ph += (2 * Math.PI * (v.f0 + (v.f1 - v.f0) * pitchCurve + Math.sin(sec * 34) * 3)) / sr;
         const g = Math.sin(ph) * 0.65 + Math.sin(ph * 2) * 0.25 + Math.sin(ph * 3) * 0.12;
-        const form1 = 640 + 240 * Math.min(1, p * 3);
-        const w1 = (2 * Math.PI * form1) / sr;
+        const w1 = (2 * Math.PI * (640 + 240 * Math.min(1, p * 3))) / sr;
         const o1 = g + 2 * 0.91 * Math.cos(w1) * f1a - 0.91 * 0.91 * f1b;
         f1b = f1a; f1a = o1;
-        const env = p < 0.14 ? p / 0.14 : Math.exp(-(p - 0.14) * 2.2);
-        out[i] += o1 * 0.065 * env * v.amp;
+        out[i] += o1 * 0.065 * (p < 0.14 ? p / 0.14 : Math.exp(-(p - 0.14) * 2.2)) * v.amp;
       }
     });
-
     [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-      const sIdx = Math.floor(idx * 0.075 * sr);
-      const nLen = Math.floor(sr * 0.48);
+      const sIdx = Math.floor(idx * 0.075 * sr), nLen = Math.floor(sr * 0.48);
       for (let i = 0; i < nLen && sIdx + i < len; i++) {
-        const sec = i / sr;
-        const env = sec < 0.015 ? sec / 0.015 : Math.exp(-(sec - 0.015) * 6.5);
+        const sec = i / sr, env = sec < 0.015 ? sec / 0.015 : Math.exp(-(sec - 0.015) * 6.5);
         out[sIdx + i] += (Math.sin(2 * Math.PI * f * sec) * 0.7 + Math.sin(4 * Math.PI * f * sec) * 0.22) * env * 0.20;
       }
     });
   }
-
   function bakeRightWav() {
     const out = new Float32Array(Math.floor(SFX_SR * 1.9));
-    addApplauseCheerToPcm(out, SFX_SR, 1.85, 420);
-    addFireworkToPcm(out, SFX_SR, 0.02, 0.82);
-    addFireworkToPcm(out, SFX_SR, 0.42, 0.65);
+    addApplauseCheerToPcm(out, SFX_SR, 1.85, 420); addFireworkToPcm(out, SFX_SR, 0.02, 0.82); addFireworkToPcm(out, SFX_SR, 0.42, 0.65);
     return encodeWavUrl(normalizePcm(out, 0.9), SFX_SR);
   }
-
   function bakeFinaleWav() {
     const out = new Float32Array(Math.floor(SFX_SR * 2.5));
-    addApplauseCheerToPcm(out, SFX_SR, 2.45, 560);
-    addFireworkToPcm(out, SFX_SR, 0.02, 0.9);
-    addFireworkToPcm(out, SFX_SR, 0.42, 0.85);
-    addFireworkToPcm(out, SFX_SR, 0.88, 0.92);
+    addApplauseCheerToPcm(out, SFX_SR, 2.45, 560); addFireworkToPcm(out, SFX_SR, 0.02, 0.9); addFireworkToPcm(out, SFX_SR, 0.42, 0.85); addFireworkToPcm(out, SFX_SR, 0.88, 0.92);
     return encodeWavUrl(normalizePcm(out, 0.92), SFX_SR);
   }
-
   function bakeWrongWav() {
-    const len = Math.floor(SFX_SR * 1.15);
-    const out = new Float32Array(len);
+    const len = Math.floor(SFX_SR * 1.15), out = new Float32Array(len);
     let ph = 0;
     for (let i = 0; i < len; i++) {
       const sec = i / SFX_SR;
@@ -779,10 +755,8 @@
         freq = 740 + 140 * Math.sin(p * Math.PI * 0.65);
         env = (p < 0.2 ? p / 0.2 : 1.0) * 0.72;
       } else {
-        const p = (sec - 0.15) / 1.0;
-        const slide = Math.pow(p, 0.85);
-        const vib = p > 0.35 ? Math.sin(2 * Math.PI * 6.2 * sec) * (8 * (p - 0.35)) : 0;
-        freq = 880 * Math.pow(185 / 880, slide) + vib;
+        const p = (sec - 0.15) / 1.0, vib = p > 0.35 ? Math.sin(2 * Math.PI * 6.2 * sec) * (8 * (p - 0.35)) : 0;
+        freq = 880 * Math.pow(185 / 880, Math.pow(p, 0.85)) + vib;
         env = p < 0.72 ? (0.72 - p * 0.15) : (0.61 * (1 - (p - 0.72) / 0.28));
       }
       ph += (2 * Math.PI * freq) / SFX_SR;
@@ -790,25 +764,14 @@
     }
     return encodeWavUrl(normalizePcm(out, 0.88), SFX_SR);
   }
-
   function initSfxPool() {
     if (SFX_POOL) return SFX_POOL;
     try {
-      const makeEl = (url) => {
-        const a = new Audio(url);
-        a.preload = "auto";
-        a.playsInline = true;
-        return a;
-      };
-      SFX_POOL = {
-        right: makeEl(bakeRightWav()),
-        finale: makeEl(bakeFinaleWav()),
-        wrong: makeEl(bakeWrongWav())
-      };
+      const makeEl = (url) => { const a = new Audio(url); a.preload = "auto"; a.playsInline = true; return a; };
+      SFX_POOL = { right: makeEl(bakeRightWav()), finale: makeEl(bakeFinaleWav()), wrong: makeEl(bakeWrongWav()) };
     } catch (e) { SFX_POOL = null; }
     return SFX_POOL;
   }
-
   function unlockSfxOnce() {
     if (SFX_UNLOCKED || !SOUND_ON) return;
     const pool = initSfxPool();
@@ -819,90 +782,55 @@
       try {
         el.muted = true;
         const p = el.play();
-        if (p && p.then) {
-          p.then(() => { el.pause(); el.currentTime = 0; el.muted = false; }).catch(() => { el.muted = false; SFX_UNLOCKED = false; });
-        } else {
-          el.pause(); el.currentTime = 0; el.muted = false;
-        }
+        if (p && p.then) p.then(() => { el.pause(); el.currentTime = 0; el.muted = false; }).catch(() => { el.muted = false; SFX_UNLOCKED = false; });
+        else { el.pause(); el.currentTime = 0; el.muted = false; }
       } catch (e) { el.muted = false; }
     });
   }
   document.addEventListener("pointerdown", unlockSfxOnce, { passive: true });
-
   function playSound(kind) {
     if (!SOUND_ON) return;
     try {
       const pool = initSfxPool();
       if (!pool) return;
-      const key = (kind === "wrong") ? "wrong" : (kind === "finale" ? "finale" : "right");
-      const el = pool[key];
+      const el = pool[(kind === "wrong") ? "wrong" : (kind === "finale" ? "finale" : "right")];
       if (!el) return;
-      el.muted = false;
-      el.volume = 1.0;
-      el.pause();
-      el.currentTime = 0;
+      el.muted = false; el.volume = 1.0; el.pause(); el.currentTime = 0;
       const p = el.play();
-      if (p && p.catch) {
-        p.catch(() => {
-          try {
-            const alt = new Audio(el.src);
-            alt.volume = 1.0;
-            alt.play().catch(() => {});
-          } catch (e2) {}
-        });
-      }
+      if (p && p.catch) p.catch(() => { try { const alt = new Audio(el.src); alt.volume = 1.0; alt.play().catch(() => {}); } catch (e2) {} });
     } catch (e) {}
   }
 
-  /* =====================================================
-   * 고선명 DOM 불꽃놀이 + 색종이
-   * ===================================================== */
+  /* ---------- 고선명 DOM 불꽃놀이 + 색종이 ---------- */
   const FX_COLORS = ["#f43f5e", "#8b5cf6", "#f97316", "#10b981", "#3b82f6", "#eab308", "#ec4899"];
-
   function spawnDomBurst(xPct, yPct, sparkCount) {
     const layer = document.getElementById("fx-layer");
     if (!layer) return;
     const col1 = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
     const col2 = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
-
     const ring = document.createElement("div");
-    ring.className = "fx-ring";
-    ring.style.left = xPct + "%";
-    ring.style.top = yPct + "%";
-    ring.style.setProperty("--c", col1);
-    layer.appendChild(ring);
-    setTimeout(() => ring.remove(), 600);
-
+    ring.className = "fx-ring"; ring.style.left = xPct + "%"; ring.style.top = yPct + "%"; ring.style.setProperty("--c", col1);
+    layer.appendChild(ring); setTimeout(() => ring.remove(), 600);
     for (let i = 0; i < sparkCount; i++) {
       const ang = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.2;
       const dist = (i % 2 === 0 ? 110 : 68) + Math.random() * 55;
-      const dx = Math.round(Math.cos(ang) * dist);
-      const dy = Math.round(Math.sin(ang) * dist);
-      const deg = Math.round((ang * 180) / Math.PI);
-      const dur = (0.78 + Math.random() * 0.35).toFixed(2) + "s";
-
       const sp = document.createElement("div");
-      sp.className = "fx-spark";
-      sp.style.left = xPct + "%";
-      sp.style.top = yPct + "%";
+      sp.className = "fx-spark"; sp.style.left = xPct + "%"; sp.style.top = yPct + "%";
       sp.style.setProperty("--c", i % 4 === 0 ? "#fbbf24" : (i % 2 === 0 ? col1 : col2));
-      sp.style.setProperty("--dx", dx + "px");
-      sp.style.setProperty("--dy", dy + "px");
-      sp.style.setProperty("--ang", deg + "deg");
-      sp.style.setProperty("--dur", dur);
-      layer.appendChild(sp);
-      setTimeout(() => sp.remove(), 1250);
+      sp.style.setProperty("--dx", Math.round(Math.cos(ang) * dist) + "px");
+      sp.style.setProperty("--dy", Math.round(Math.sin(ang) * dist) + "px");
+      sp.style.setProperty("--ang", Math.round((ang * 180) / Math.PI) + "deg");
+      sp.style.setProperty("--dur", (0.78 + Math.random() * 0.35).toFixed(2) + "s");
+      layer.appendChild(sp); setTimeout(() => sp.remove(), 1250);
     }
   }
-
   function spawnDomConfetti(count) {
     const layer = document.getElementById("fx-layer");
     if (!layer) return;
     for (let i = 0; i < count; i++) {
       const c = document.createElement("div");
       c.className = "fx-confetti";
-      const dur = (2.1 + Math.random() * 1.2).toFixed(2);
-      const delay = (Math.random() * 0.45).toFixed(2);
+      const dur = (2.1 + Math.random() * 1.2).toFixed(2), delay = (Math.random() * 0.45).toFixed(2);
       c.style.left = (2 + Math.random() * 96).toFixed(1) + "%";
       c.style.setProperty("--c", FX_COLORS[i % FX_COLORS.length]);
       c.style.setProperty("--w", (9 + Math.random() * 6).toFixed(0) + "px");
@@ -910,20 +838,16 @@
       c.style.setProperty("--drift", Math.round((Math.random() - 0.5) * 160) + "px");
       c.style.setProperty("--rz", Math.round((Math.random() - 0.5) * 900) + "deg");
       c.style.setProperty("--rx", Math.round(360 + Math.random() * 720) + "deg");
-      c.style.setProperty("--dur", dur + "s");
-      c.style.setProperty("--delay", delay + "s");
+      c.style.setProperty("--dur", dur + "s"); c.style.setProperty("--delay", delay + "s");
       layer.appendChild(c);
       setTimeout(() => c.remove(), (parseFloat(dur) + parseFloat(delay)) * 1000 + 150);
     }
   }
-
   function playFx(kind) {
     try {
       if (kind === "finale") {
         spawnDomConfetti(85);
-        for (let i = 0; i < 6; i++) {
-          setTimeout(() => spawnDomBurst(18 + Math.random() * 64, 18 + Math.random() * 30, 26), i * 240);
-        }
+        for (let i = 0; i < 6; i++) setTimeout(() => spawnDomBurst(18 + Math.random() * 64, 18 + Math.random() * 30, 26), i * 240);
       } else if (kind === "right") {
         spawnDomConfetti(combo >= 3 ? 65 : 42);
         spawnDomBurst(24, 28, 22);
@@ -934,25 +858,47 @@
     playSound(kind);
   }
 
-  /* ---------- 리액션 (표정 + 한마디 + 콤보) ---------- */
-  let coachBase = "idle";
-  let combo = 0;
+  /* ---------- 대화 맥락별 자동 표정 + 리액션 ---------- */
+  let sceneCoachMood = "idle", sceneMeMood = "idle";
+  function detectSceneMood(text, fallback) {
+    const s = String(text || "");
+    if (!s.trim()) return fallback || "idle";
+    if (/hurt|injur|pain|ache|backache|headache|stomachache|sick|hospital|broke my|crying|disaster|다쳤|다쳐|아파|아프|병원|큰일/i.test(s)) return "cry";
+    if (/angry|mad\b|furious|annoy|frustrat|unfair|ridiculous|rude|complain|fed up|can't stand|화나|화가|짜증|답답|열받/i.test(s)) return "angry";
+    if (/worry|worried|concern|sorry|apologize|sad|miss\b|missed|tired|exhaust|burnout|stress|tough|hard time|delay|late|issue|problem|bug|crash|fail|걱정|미안|죄송|피곤|힘들|속상|스트레스|지연|늦어/i.test(s)) return "sad";
+    if (/wow|unbelievable|no way|seriously\?|really\?|shock|surpris|incredible|amazing|can't believe|깜짝|놀라|대박|정말\?|진짜\?/i.test(s)) return "wow";
+    if (/hurry|urgent|asap|emergency|watch out|careful|deadline|급해|긴급|서둘|조심|당장|마감/i.test(s)) return "shout";
+    if (/haha|lol|funny|hilarious|joke|laugh|congrat|promot|awesome|celebrat|party|웃기|재밌|축하|승진|신나|최고/i.test(s)) return "laugh";
+    if (/secret|tip\b|between us|trust me|no problem|of course|anytime|my pleasure|sounds good|비밀|꿀팁|물론|문제없/i.test(s)) return "wink";
+    if (/great|good|nice|happy|glad|love|enjoy|excited|thanks|thank you|appreciate|wonderful|기쁘|좋아|감사|고마워|기대|반가/i.test(s)) return "happy";
+    if (/\?|why\b|how\b|what\b|when\b|where\b|who\b|wonder|not sure|maybe|consider|decide|option|궁금|물어|질문|어떻게|왜|고민|결정/i.test(s)) return "think";
+    return fallback || "idle";
+  }
+
+  let coachBase = "idle", combo = 0, missStreak = 0;
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-  let missStreak = 0;
-
   function react(kind) {
-    let me = "idle", coach = "idle", text = "";
+    let me = sceneMeMood, coach = sceneCoachMood, text = "";
     if (kind === "right") {
-      me = combo >= 3 ? "cheer" : pick(["happy", "happy", "wink"]);
-      coach = combo >= 5 ? "wow" : (combo >= 3 ? "cheer" : "happy");
-      text = combo >= 3 ? `COMBO x${combo}! 🔥` : pick(["Nice! 👍", "Perfect!", "좋아요!", "Yes! ✨"]);
+      if (combo >= 3) {
+        me = pick(["cheer", "shout", "wow"]); coach = pick(["wow", "cheer", "shout"]);
+        text = `COMBO x${combo}! 🔥`;
+      } else {
+        me = pick(["happy", "wink", "laugh", "wow"]); coach = pick(["happy", "wink", "laugh", "wow"]);
+        text = pick(["Nice! 👍", "Perfect! ✨", "좋아요! 🎉", "Yes! 🔥"]);
+      }
     } else if (kind === "wrong") {
-      me = missStreak >= 2 ? "sad" : "oops";
-      coach = "think";
-      text = missStreak >= 2 ? "괜찮아요, 천천히 가요 🌱" : pick(["Oops! 다시 해보자 💪", "괜찮아요!", "Almost! 😅"]);
+      if (missStreak >= 2) {
+        me = "cry";
+        coach = COACH_KIND === "girl" ? pick(["angry", "cry", "sad"]) : pick(["sad", "cry", "think"]);
+        text = "괜찮아요, 다시 가보자 🌱";
+      } else {
+        me = pick(["sad", "think", "cry"]); coach = pick(["think", "sad"]);
+        text = pick(["Oops! 다시 해보자 💪", "아깝다! 😅", "Almost!"]);
+      }
     } else if (kind === "listen") {
-      me = "talk"; coach = "listen"; text = "🎙️ ...";
+      me = "shout"; coach = "think"; text = "🎙️ ...";
     }
     coachBase = coach;
     if (kind === "right" || kind === "wrong") playFx(kind);
@@ -961,23 +907,19 @@
     const says = document.getElementById("char-says");
     if (says) { says.textContent = text; says.style.display = text ? "block" : "none"; }
   }
-
   function setMyExpression(mood) {
     if (mood === "happy") react("right");
     else if (mood === "thinking") react("wrong");
     else react("idle");
   }
-
   function coachTalk(on) { setChar("coach-box", COACH_KIND, on ? "talk" : coachBase); }
-
   function updateCombo() {
     const el = document.getElementById("combo-badge");
     if (!el) return;
     if (combo >= 2) { el.textContent = `🔥 x${combo}`; el.style.display = "inline-block"; el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
     else el.style.display = "none";
   }
-
-  /* ---------- 인앱 브라우저 감지 ---------- */
+ /* ---------- 인앱 브라우저 감지 ---------- */
   const IN_APP_BROWSER = /KAKAOTALK|NAVER\(inapp|NAVER|DaumApps|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent || "");
   function refreshInAppTip() {
     const el = document.getElementById("inapp-tip");
@@ -1012,15 +954,12 @@
     return raw.replace(/위 대답/g, "아래 대답").replace(/A's response/g, "B's response below");
   }
 
-  /* =====================================================
-   * 음성 합성 (캐릭터 성별 엄격 분리 + 모든 기계음 전면 차단)
-   * ===================================================== */
+  /* ---------- 음성 합성 (캐릭터 성별 엄격 분리 + 기계음 전면 차단) ---------- */
   let bestFemaleVoice = null;
   let bestMaleVoice = null;
   let _ttsTimer = null;
   let _curUtters = [];
 
-  // macOS/Windows 구식 기계음·장난음 완전 차단 목록
   const ROBOT_VOICE_RE = /\b(Reed|Eddy|Flo|Grandma|Grandpa|Rocko|Sandy|Shelley|Fred|Albert|Ralph|Junior|Kathy|Bahh|Bells|Boing|Bubbles|Cellos|Bad News|Good News|Deranged|Hysterical|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|eSpeak|Compact)\b/i;
 
   function guessVoiceGender(v) {
@@ -1033,31 +972,21 @@
   }
 
   function scoreVoiceForGender(v, want) {
-    const n = String(v.name || "");
-    const l = String(v.lang || "").replace("_", "-");
-    if (!/^en([-_]|$)/i.test(l)) return -2000;
-    if (ROBOT_VOICE_RE.test(n)) return -2000; // 기계음 원천 배제
-
+    const n = String(v.name || ""), l = String(v.lang || "").replace("_", "-");
+    if (!/^en([-_]|$)/i.test(l) || ROBOT_VOICE_RE.test(n)) return -2000;
     const g = guessVoiceGender(v);
     let s = 0;
-
-    // 1. 성별 일치 최우선 (여자 캐릭터에 남자 목소리, 남자 캐릭터에 여자 목소리 원천 차단)
     if (g === want) s += 300;
     else if (g && g !== want) s -= 600;
-
-    // 2. 자연스러운 고음질 음성 우선순위
-    if (/natural|neural|online/i.test(n)) s += 90;            // Edge/Windows Natural
-    if (/premium|enhanced|siri/i.test(n)) s += 80;            // Mac/iPhone 향상된 음질·Siri
-    if (/Google UK English (Male|Female)/i.test(n)) s += 65;  // 크롬 자연스러운 영국 남/여
+    if (/natural|neural|online/i.test(n)) s += 90;
+    if (/premium|enhanced|siri/i.test(n)) s += 80;
+    if (/Google UK English (Male|Female)/i.test(n)) s += 65;
     if (/\b(Ava|Zoe|Allison|Nicky|Samantha|Serena|Karen|Moira|Tessa|Aaron|Alex|Daniel|Evan|Nathan|Arthur|Oliver|Tom)\b/i.test(n)) s += 50;
     if (/^Google US English$/i.test(n)) s += 40;
     if (v.localService === false) s += 10;
-
-    // 3. 억양 가중치 (미국 영어 소폭 우대, 단 성별/음질보다 우선하지 않음)
     if (/^en-US$/i.test(l)) s += 18;
     else if (/^en-(GB|AU|CA)$/i.test(l)) s += 12;
     else s += 4;
-
     return s;
   }
 
@@ -1065,16 +994,11 @@
     if (!('speechSynthesis' in window)) return;
     const voices = window.speechSynthesis.getVoices() || [];
     if (!voices.length) return;
-
     const pickFor = (want) => {
       let best = null, bestSc = -1500;
-      voices.forEach(v => {
-        const sc = scoreVoiceForGender(v, want);
-        if (sc > bestSc) { bestSc = sc; best = v; }
-      });
+      voices.forEach(v => { const sc = scoreVoiceForGender(v, want); if (sc > bestSc) { bestSc = sc; best = v; } });
       return best;
     };
-
     bestFemaleVoice = pickFor("female");
     bestMaleVoice = pickFor("male");
   }
@@ -1087,7 +1011,6 @@
     if (!('speechSynthesis' in window) || !rawText) return;
     const clean = String(rawText).replace(/[가-힣ㄱ-ㅎㅏ-ㅣ]/g, "").replace(/["“”]/g, "").trim();
     if (!clean) return;
-
     try {
       clearTimeout(_ttsTimer);
       const synth = window.speechSynthesis;
@@ -1100,35 +1023,24 @@
       const animKind = role === "me" ? STUDENT_KIND : COACH_KIND;
       const animEl = document.getElementById(animElId);
       const restoreMood = role === "me"
-        ? ((animEl && animEl.dataset.mood && animEl.dataset.mood !== "talk") ? animEl.dataset.mood : "idle")
+        ? ((animEl && animEl.dataset.mood && animEl.dataset.mood !== "talk") ? animEl.dataset.mood : sceneMeMood)
         : coachBase;
 
       const doSpeak = () => {
         try {
           if (typeof synth.resume === "function") synth.resume();
           initVoices();
-
-          const wantMale = (kind === "boy");
-          const chosenVoice = wantMale
-            ? (bestMaleVoice || bestFemaleVoice)
-            : (bestFemaleVoice || bestMaleVoice);
-
+          const wantMale = (kind === "boy" || kind === "kid");
+          const chosenVoice = wantMale ? (bestMaleVoice || bestFemaleVoice) : (bestFemaleVoice || bestMaleVoice);
           const chunks = (clean.match(/[^.!?;]+[.!?;]*/g) || [clean]).map(s => s.trim()).filter(Boolean);
           _curUtters = [];
 
           chunks.forEach((txt, i) => {
             const u = new SpeechSynthesisUtterance(txt);
             _curUtters.push(u);
-            if (chosenVoice) {
-              u.voice = chosenVoice;
-              u.lang = chosenVoice.lang || 'en-US';
-            } else {
-              u.lang = 'en-US';
-            }
-            u.rate = 0.94;
-            u.pitch = 1.0;
-            u.volume = 1.0;
-
+            if (chosenVoice) { u.voice = chosenVoice; u.lang = chosenVoice.lang || 'en-US'; }
+            else { u.lang = 'en-US'; }
+            u.rate = 0.94; u.pitch = 1.0; u.volume = 1.0;
             if (i === 0) u.onstart = () => setChar(animElId, animKind, "talk");
             if (i === chunks.length - 1) u.onend = () => { setChar(animElId, animKind, restoreMood); _curUtters = []; };
             u.onerror = () => { setChar(animElId, animKind, restoreMood); _curUtters = []; };
@@ -1136,7 +1048,6 @@
           });
         } catch (e2) {}
       };
-
       if (needCancel) _ttsTimer = setTimeout(doSpeak, 70);
       else doSpeak();
     } catch (e) {}
@@ -1154,9 +1065,7 @@
     speakText(q.targetSentence || q.partnerSpeech || "", STUDENT_KIND, "me");
   }
 
-  /* =====================================================
-   * 음성 인식 (STT 정확도·관용 표현·숫자 보정 + 침묵 자동 종료)
-   * ===================================================== */
+  /* ---------- 음성 인식 (STT 정확도·관용 표현·숫자 보정 + 침묵 자동 종료) ---------- */
   const CONTRACTIONS = {
     "i'm": "i am", "you're": "you are", "he's": "he is", "she's": "she is", "it's": "it is", "that's": "that is",
     "we're": "we are", "they're": "they are", "i've": "i have", "you've": "you have", "we've": "we have", "they've": "they have",
@@ -1187,14 +1096,11 @@
 
   function editDistance(a, b) {
     const m = a.length, n = b.length;
-    if (!m) return n;
-    if (!n) return m;
+    if (!m) return n; if (!n) return m;
     let prev = Array.from({ length: n + 1 }, (_, j) => j);
     for (let i = 1; i <= m; i++) {
       const cur = [i];
-      for (let j = 1; j <= n; j++) {
-        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      }
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
       prev = cur;
     }
     return prev[n];
@@ -1206,14 +1112,11 @@
     if (L >= 8 && editDistance(a, b) <= 2) return true;
     return false;
   }
-
   function alignTokens(exp, spk) {
     const n = exp.length, m = spk.length;
     const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
     for (let i = 1; i <= n; i++) {
-      for (let j = 1; j <= m; j++) {
-        dp[i][j] = wordsMatch(exp[i - 1], spk[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
-      }
+      for (let j = 1; j <= m; j++) dp[i][j] = wordsMatch(exp[i - 1], spk[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
     }
     return { matched: dp[n][m] };
   }
@@ -1223,12 +1126,10 @@
     const r = alignTokens(exp, spk);
     return { score: r.matched / exp.length, extra: Math.max(0, spk.length - r.matched), expLen: exp.length };
   }
-
   function getExpectedText() {
     const q = activeList[currentIdx];
     return q ? (q.targetSentence || "") : "";
   }
-
   function highlightKeywords(spokenText) {
     const spk = coreTokens(spokenText);
     document.querySelectorAll("#key-tags-container .key-tag").forEach(tag => {
@@ -1237,13 +1138,10 @@
       tag.classList.toggle("hit", hit);
     });
   }
-
   function setMicStatusDefault(isQuestionTask) {
     const el = document.getElementById("mic-status");
-    if (!el) return;
-    el.innerText = `🔊 ${isQuestionTask ? "아래" : "위"} 말풍선의 🔊 버튼으로 먼저 들어 보고, 🎙️를 누른 뒤 영어로 말해 보세요. (키보드 마이크도 가능)`;
+    if (el) el.innerText = `🔊 ${isQuestionTask ? "아래" : "위"} 말풍선의 🔊 버튼으로 먼저 들어 보고, 🎙️를 누른 뒤 영어로 말해 보세요. (키보드 마이크도 가능)`;
   }
-
   async function micDiagnose() {
     try {
       const pp = document.permissionsPolicy || document.featurePolicy;
@@ -1257,35 +1155,24 @@
     } catch (e) {}
     return "";
   }
-
   function micErrorMessage(code, diag) {
     switch (code) {
       case "not-allowed":
       case "service-not-allowed":
-        if (diag === "policy") {
-          return "ℹ️ 이 화면은 브라우저 정책상 마이크가 막혀 있어요. 입력창을 눌러 키보드 마이크(받아쓰기)를 쓰거나 '전체 단어 드래그'를 사용해 주세요. [진단: 정책 차단]";
-        }
-        if (diag === "denied") {
-          return "ℹ️ 이 사이트의 마이크가 브라우저에서 차단되어 있어요. 주소창 왼쪽 아이콘 → 사이트 설정 → 마이크 '허용' 후 새로고침해 주세요. Mac은 시스템 설정 → 개인정보 보호 및 보안 → 마이크에서 브라우저도 켜져 있어야 해요. [진단: 권한 거부]";
-        }
+        if (diag === "policy") return "ℹ️ 이 화면은 브라우저 정책상 마이크가 막혀 있어요. 입력창을 눌러 키보드 마이크(받아쓰기)를 쓰거나 '전체 단어 드래그'를 사용해 주세요. [진단: 정책 차단]";
+        if (diag === "denied") return "ℹ️ 이 사이트의 마이크가 브라우저에서 차단되어 있어요. 주소창 왼쪽 아이콘 → 사이트 설정 → 마이크 '허용' 후 새로고침해 주세요. Mac은 시스템 설정 → 개인정보 보호 및 보안 → 마이크에서 브라우저도 켜져 있어야 해요. [진단: 권한 거부]";
         return IN_APP_BROWSER
           ? "ℹ️ 앱 안에서는 마이크가 막혀 있어요 (not-allowed). 'Safari/Chrome으로 열기'를 하거나, 키보드 마이크 또는 '전체 단어 드래그'를 사용해 보세요."
           : "ℹ️ 마이크 권한이 필요해요 (not-allowed). 주소창 왼쪽 아이콘에서 마이크를 허용하고, Mac은 시스템 설정 → 개인정보 보호 및 보안 → 마이크에서 브라우저를 켜 주세요. 계속 안 되면 키보드 마이크나 '전체 단어 드래그'를 쓰세요.";
-      case "no-speech":
-        return "ℹ️ 목소리가 들리지 않았어요 (no-speech). 🎙️를 다시 누르고 조금 더 크게 말해 보세요.";
-      case "audio-capture":
-        return "ℹ️ 마이크 장치를 찾지 못했어요 (audio-capture). 마이크 연결을 확인하거나 키보드 마이크를 써 주세요.";
-      case "network":
-        return "ℹ️ 음성 인식 서버에 연결하지 못했어요 (network). 잠시 후 다시 시도하거나 키보드 마이크를 써 주세요.";
-      case "aborted":
-        return "ℹ️ 음성 인식이 중단되었어요. 🎙️를 다시 눌러 주세요.";
-      default:
-        return "ℹ️ 마이크를 쓸 수 없어요" + (code ? ` (${code})` : "") + ". 키보드 마이크 또는 '전체 단어 드래그'를 사용해 보세요.";
+      case "no-speech": return "ℹ️ 목소리가 들리지 않았어요 (no-speech). 🎙️를 다시 누르고 조금 더 크게 말해 보세요.";
+      case "audio-capture": return "ℹ️ 마이크 장치를 찾지 못했어요 (audio-capture). 마이크 연결을 확인하거나 키보드 마이크를 써 주세요.";
+      case "network": return "ℹ️ 음성 인식 서버에 연결하지 못했어요 (network). 잠시 후 다시 시도하거나 키보드 마이크를 써 주세요.";
+      case "aborted": return "ℹ️ 음성 인식이 중단되었어요. 🎙️를 다시 눌러 주세요.";
+      default: return "ℹ️ 마이크를 쓸 수 없어요" + (code ? ` (${code})` : "") + ". 키보드 마이크 또는 '전체 단어 드래그'를 사용해 보세요.";
     }
   }
 
-  let recognition = null;
-  let isRecognizing = false;
+  let recognition = null, isRecognizing = false;
   let micSilenceTimer = null, micMaxTimer = null, micRetried = false, micRetryPending = false;
 
   function renderRecognizedStatus(text) {
@@ -1326,7 +1213,6 @@
       recognition.interimResults = true;
       recognition.maxAlternatives = 5;
       recognition.continuous = !isIOS;
-
       try {
         const GL = window.SpeechGrammarList || window.webkitSpeechGrammarList;
         const words = Array.from(new Set(tokenizeSpeech(getExpectedText())));
@@ -1346,7 +1232,6 @@
         clearTimeout(micMaxTimer);
         micMaxTimer = setTimeout(() => { try { recognition.stop(); } catch (e) {} }, 25000);
       };
-
       recognition.onresult = (event) => {
         const expected = getExpectedText();
         let finalText = "", interimText = "";
@@ -1366,14 +1251,10 @@
         const text = (finalText + interimText).trim();
         ta.value = text;
         highlightKeywords(text);
-        if (finalText && !interimText) {
-          renderRecognizedStatus(text);
-        } else {
-          statusEl.innerText = `🎙️ 듣는 중… "${text}"`;
-        }
+        if (finalText && !interimText) renderRecognizedStatus(text);
+        else statusEl.innerText = `🎙️ 듣는 중… "${text}"`;
         stopSoon(isIOS ? 1500 : 2200);
       };
-
       recognition.onerror = async (e) => {
         const code = e && e.error;
         if (code === "no-speech" && !micRetried && !ta.value.trim()) {
@@ -1385,7 +1266,6 @@
         const diag = await micDiagnose();
         statusEl.innerText = micErrorMessage(code, diag);
       };
-
       recognition.onend = () => {
         clearTimeout(micSilenceTimer); clearTimeout(micMaxTimer);
         isRecognizing = false;
@@ -1395,7 +1275,6 @@
         if (captured) renderRecognizedStatus(captured);
         if (micRetryPending) { micRetryPending = false; setTimeout(startRecognition_, 250); }
       };
-
       recognition.start();
     } catch (e) {
       statusEl.innerText = "ℹ️ 키보드 마이크나 '전체 단어 드래그' 버튼을 이용해 주세요.";
@@ -1418,86 +1297,51 @@
     }, 400);
   });
 
-  /* ---------- 유틸 ---------- */
+  /* ---------- 유틸 & 상태 ---------- */
   function toLowerHint(phrase) {
     const s = String(phrase || "").trim();
-    if (!s) return s;
-    if (/^I(\b|'|$)/.test(s)) return s;
+    if (!s || /^I(\b|'|$)/.test(s)) return s;
     return s.charAt(0).toLowerCase() + s.slice(1);
   }
-
   function shuffleStrictly(arr) {
     const orig = [...arr];
     if (orig.length <= 1) return orig;
     let res = [...orig];
     for (let attempt = 0; attempt < 15; attempt++) {
-      for (let i = res.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [res[i], res[j]] = [res[j], res[i]];
-      }
+      for (let i = res.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [res[i], res[j]] = [res[j], res[i]]; }
       if (res.join("|") !== orig.join("|")) break;
     }
     return res;
   }
-
   function derangePairs(leftArr, rightArr) {
     let shuf = shuffleStrictly(rightArr);
     for (let t = 0; t < 20; t++) {
       let clash = false;
-      for (let i = 0; i < leftArr.length; i++) {
-        if (leftArr[i].id === shuf[i].id) { clash = true; break; }
-      }
+      for (let i = 0; i < leftArr.length; i++) if (leftArr[i].id === shuf[i].id) { clash = true; break; }
       if (!clash) break;
       shuf = shuffleStrictly(rightArr);
     }
     return shuf;
   }
+  function normalizeText(str) { return (str || "").toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim(); }
 
-  function normalizeText(str) {
-    return (str || "").toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
-  }
-
-  /* ---------- 상태 ---------- */
-  let activeList = [];
-  let currentIdx = 0;
-  let isReviewRound = false;
-  let firstRoundResults = {};
-  let wrongQueue = [];
-  let selectedOptionIdx = null;
-  let leftSelected = null;
-  let rightSelected = null;
-  let matchedPairsCount = 0;
-  let pairMistakes = 0;
-  let initialCardHTML = "";
-  let draggedChip = null;
-  let busy = false;
-  let currentStageMode = "drag";
+  let activeList = [], currentIdx = 0, isReviewRound = false, firstRoundResults = {}, wrongQueue = [];
+  let selectedOptionIdx = null, leftSelected = null, rightSelected = null, matchedPairsCount = 0, pairMistakes = 0;
+  let initialCardHTML = "", draggedChip = null, busy = false, currentStageMode = "drag";
 
   /* ---------- 로딩 ---------- */
-  let loadingTimer = null;
-  let progTimer = null;
-  let progPct = 0;
-
+  let loadingTimer = null, progTimer = null, progPct = 0;
   function setPct(p) {
     progPct = p;
-    const f = document.getElementById("load-fill");
-    const t = document.getElementById("load-pct");
+    const f = document.getElementById("load-fill"), t = document.getElementById("load-pct");
     if (f) f.style.width = p + "%";
     if (t) t.textContent = Math.round(p) + "%";
   }
   function startProgress() {
-    clearInterval(progTimer);
-    setPct(0);
-    progTimer = setInterval(() => {
-      const next = progPct + Math.max(0.25, (92 - progPct) * 0.05);
-      setPct(Math.min(92, next));
-    }, 300);
+    clearInterval(progTimer); setPct(0);
+    progTimer = setInterval(() => setPct(Math.min(92, progPct + Math.max(0.25, (92 - progPct) * 0.05))), 300);
   }
-  function finishProgress(cb) {
-    clearInterval(progTimer);
-    setPct(100);
-    setTimeout(cb, 450);
-  }
+  function finishProgress(cb) { clearInterval(progTimer); setPct(100); setTimeout(cb, 450); }
 
   function loadQuizData() {
     document.getElementById("quiz-card").style.display = "none";
@@ -1505,7 +1349,8 @@
     document.getElementById("btn-retry").style.display = "none";
     document.getElementById("load-progress").style.display = "block";
     document.getElementById("loading-sub").style.display = "block";
-    setChar("load-char", "girl", "happy");
+    applyTheme();
+    setChar("load-char", STUDENT_KIND === "kid" ? "kid" : "girl", "happy");
     startProgress();
 
     const msgs = ["수업 노트를 읽고 있어요…", "오늘의 맞춤 표현을 고르는 중…", "미션을 조립하고 있어요…", "거의 다 됐어요!"];
@@ -1515,20 +1360,15 @@
     clearInterval(loadingTimer);
     loadingTimer = setInterval(() => { k = Math.min(k + 1, msgs.length - 1); el.innerText = msgs[k]; }, 5000);
 
-    if (!QUIZ_ID || !TOKEN) {
-      onQuizError("유효하지 않은 링크입니다. 전체 링크로 다시 열어 주세요.");
-      return;
-    }
-
+    if (!QUIZ_ID || !TOKEN) { onQuizError("유효하지 않은 링크입니다. 전체 링크로 다시 열어 주세요."); return; }
     apiGet({ action: "getQuizData", qid: QUIZ_ID, t: TOKEN })
       .then(onQuizData)
       .catch(() => onQuizError("서버 연결이 불안정해요. 잠시 후 다시 시도해 주세요."));
   }
 
   function onQuizError(msg) {
-    clearInterval(loadingTimer);
-    clearInterval(progTimer);
-    setChar("load-char", "girl", "oops");
+    clearInterval(loadingTimer); clearInterval(progTimer);
+    setChar("load-char", STUDENT_KIND === "kid" ? "kid" : "girl", "oops");
     document.getElementById("loading-msg").innerText = msg || "문제를 불러오지 못했어요.";
     document.getElementById("load-progress").style.display = "none";
     document.getElementById("loading-sub").style.display = "none";
@@ -1536,20 +1376,21 @@
   }
 
   function onQuizData(res) {
-    if (!res || !res.ok || !Array.isArray(res.items) || res.items.length === 0) {
-      onQuizError(res && res.error);
-      return;
-    }
+    if (!res || !res.ok || !Array.isArray(res.items) || res.items.length === 0) { onQuizError(res && res.error); return; }
     clearInterval(loadingTimer);
     STUDENT_NAME = res.name || "";
-    const meNameEl = document.getElementById("me-name");
-    if (meNameEl) meNameEl.innerText = STUDENT_NAME || "Me";
     STUDENT_LEVEL = res.level || "";
     STUDENT_GOALS = res.goals || "";
-    if (!(CHAR_OVERRIDE === "boy" || CHAR_OVERRIDE === "girl" || CHAR_OVERRIDE === "neutral")) {
-      STUDENT_KIND = kindFromGender(res.gender);
-    }
+
+    if (["boy", "girl", "neutral", "kid"].includes(CHAR_OVERRIDE)) STUDENT_KIND = CHAR_OVERRIDE;
+    else if (isKidStudent(STUDENT_NAME)) STUDENT_KIND = "kid";
+    else STUDENT_KIND = kindFromGender(res.gender);
+
+    applyTheme();
     updateCoach();
+    const meNameEl = document.getElementById("me-name");
+    if (meNameEl) meNameEl.innerText = STUDENT_KIND === "kid" ? `⭐ ${STUDENT_NAME || "Me"}` : (STUDENT_NAME || "Me");
+
     baseQuestions = res.items;
     finishProgress(() => {
       document.getElementById("badge-title").innerText = `Carrie Quiz • ${STUDENT_NAME} (#${res.round})`;
@@ -1564,15 +1405,12 @@
   function initQuiz() {
     if (!initialCardHTML) initialCardHTML = document.getElementById("quiz-card").innerHTML;
     else document.getElementById("quiz-card").innerHTML = initialCardHTML;
+    applyTheme();
+    updateCoach();
     updateSoundBtn();
     activeList = baseQuestions.map(q => ({ ...q }));
-    currentIdx = 0;
-    isReviewRound = false;
-    firstRoundResults = {};
-    wrongQueue = [];
-    busy = false;
-    combo = 0;
-    missStreak = 0;
+    currentIdx = 0; isReviewRound = false; firstRoundResults = {}; wrongQueue = [];
+    busy = false; combo = 0; missStreak = 0;
     loadQuestion();
   }
 
@@ -1581,10 +1419,8 @@
     currentStageMode = "drag";
     document.getElementById("chunk-area").style.display = "block";
     document.getElementById("speaking-area").style.display = "none";
-    const slot = document.getElementById("slot");
-    const bank = document.getElementById("bank");
-    slot.innerHTML = "";
-    bank.innerHTML = "";
+    const slot = document.getElementById("slot"), bank = document.getElementById("bank");
+    slot.innerHTML = ""; bank.innerHTML = "";
     slot.setAttribute("data-ph", isQuestionTask ? "❓ 여기에 질문을 만들어 보세요" : "💬 여기에 내 답변을 만들어 보세요");
 
     slot.ondragover = (e) => {
@@ -1599,20 +1435,13 @@
     const prepared = rawChunks.map(c => isQuestionTask ? toLowerHint(c) : c);
     shuffleStrictly(prepared).forEach(ch => {
       const chip = document.createElement("div");
-      chip.className = "chip";
-      chip.innerText = ch;
+      chip.className = "chip"; chip.innerText = ch;
       chip.onclick = () => {
         if (chip.classList.contains("used")) return;
         chip.classList.add("used");
         const sChip = document.createElement("div");
-        sChip.className = "slot-chip";
-        sChip.innerText = ch;
-        sChip.draggable = true;
-        sChip.ondragstart = (e) => {
-          draggedChip = sChip;
-          sChip.classList.add("dragging");
-          if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ch); }
-        };
+        sChip.className = "slot-chip"; sChip.innerText = ch; sChip.draggable = true;
+        sChip.ondragstart = (e) => { draggedChip = sChip; sChip.classList.add("dragging"); if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ch); } };
         sChip.ondragend = () => { sChip.classList.remove("dragging"); draggedChip = null; };
         sChip.onclick = () => { sChip.remove(); chip.classList.remove("used"); };
         slot.appendChild(sChip);
@@ -1628,8 +1457,7 @@
     q._assembled = true;
     document.getElementById("chunk-area").style.display = "none";
     document.getElementById("speaking-area").style.display = "block";
-    refreshInAppTip();
-    setMicStatusDefault(isQuestionTask);
+    refreshInAppTip(); setMicStatusDefault(isQuestionTask);
     document.getElementById("speech-input").value = "";
     document.getElementById("result-box").style.display = "none";
     document.getElementById("btn-check").style.display = "block";
@@ -1639,28 +1467,20 @@
     setSkipLabel("⏭️ 말하기 건너뛰기");
     document.getElementById("btn-next").style.display = "none";
     react("idle");
-
     document.getElementById("my-instruction").innerText = "2단계 자립 발화: 방금 만든 문장을 핵심 어휘만 보고 직접 말해 보세요!";
 
     const container = document.getElementById("key-tags-container");
     container.innerHTML = "";
     let kws = (q.keywords && q.keywords.length > 0) ? q.keywords : (q.chunks || []).slice(0, Math.max(2, Math.ceil((q.chunks || []).length * 0.7)));
     kws = kws.map(k => isQuestionTask ? toLowerHint(k) : k);
-    shuffleStrictly(kws).forEach(kw => {
-      const span = document.createElement("span");
-      span.className = "key-tag";
-      span.innerText = kw;
-      container.appendChild(span);
-    });
+    shuffleStrictly(kws).forEach(kw => { const span = document.createElement("span"); span.className = "key-tag"; span.innerText = kw; container.appendChild(span); });
   }
 
   function switchToDragMode() {
     const q = activeList[currentIdx];
     q._dragFallback = true;
     const isQuestionTask = (q.type === "question_build");
-    const fullChunks = (q.fallbackChunks && q.fallbackChunks.length > 0)
-      ? q.fallbackChunks
-      : (q.chunks && q.chunks.length > 0) ? q.chunks : (q.targetSentence || "").split(/\s+/);
+    const fullChunks = (q.fallbackChunks && q.fallbackChunks.length > 0) ? q.fallbackChunks : ((q.chunks && q.chunks.length > 0) ? q.chunks : (q.targetSentence || "").split(/\s+/));
     document.getElementById("my-instruction").innerText = formatInstruction(q, isQuestionTask);
     document.getElementById("result-box").style.display = "none";
     renderDragBoard(fullChunks, isQuestionTask);
@@ -1670,29 +1490,18 @@
   /* ---------- 문제 표시 ---------- */
   function loadQuestion() {
     const q = activeList[currentIdx];
+    sceneCoachMood = q.coachMood || detectSceneMood(q.partnerSpeech, "idle");
+    sceneMeMood = q.studentMood || detectSceneMood((q.instruction || "") + " " + (q.targetSentence || ""), "think");
     react("idle");
     updateCombo();
-    selectedOptionIdx = null;
-    leftSelected = null;
-    rightSelected = null;
-    matchedPairsCount = 0;
-    pairMistakes = 0;
-    busy = false;
-    q._assembled = false;
-    q._dragFallback = false;
+    selectedOptionIdx = null; leftSelected = null; rightSelected = null;
+    matchedPairsCount = 0; pairMistakes = 0; busy = false; q._assembled = false; q._dragFallback = false;
 
-    if (recognition && isRecognizing) {
-      try { recognition.stop(); } catch (e) {}
-    }
+    if (recognition && isRecognizing) { try { recognition.stop(); } catch (e) {} }
 
     const tagEl = document.getElementById("tag");
-    if (isReviewRound) {
-      tagEl.innerText = "🔥 오답 완전 정복";
-      tagEl.className = "tag tag-review";
-    } else {
-      tagEl.innerText = q.stage || `Step ${q.step || 1}`;
-      tagEl.className = "tag " + (q.tagClass || "tag-step1");
-    }
+    if (isReviewRound) { tagEl.innerText = "🔥 오답 완전 정복"; tagEl.className = "tag tag-review"; }
+    else { tagEl.innerText = q.stage || `Step ${q.step || 1}`; tagEl.className = "tag " + (q.tagClass || "tag-step1"); }
 
     document.getElementById("mission-label").innerText = isReviewRound ? `BOSS RETRY ${currentIdx + 1}` : `MISSION ${currentIdx + 1}`;
     document.getElementById("game-pill").innerText = q.pill || "🧩 Practice";
@@ -1702,50 +1511,32 @@
 
     const isQuestionTask = (q.type === "question_build");
     const stageEl = document.getElementById("dialogue-stage");
-    const badgeA = document.getElementById("badge-a");
-    const badgeB = document.getElementById("badge-b");
-    const myRow = document.getElementById("my-chat-row");
-
+    const badgeA = document.getElementById("badge-a"), badgeB = document.getElementById("badge-b"), myRow = document.getElementById("my-chat-row");
     if (stageEl) stageEl.classList.toggle("question-build-stage", isQuestionTask);
 
     if (isQuestionTask) {
-      badgeB.className = "speaker-tag tag-b-ask";
-      badgeB.innerText = "A (내 질문 만들기)";
-      badgeA.className = "speaker-tag tag-a";
-      badgeA.innerText = "B (상대방의 대답)";
+      badgeB.className = "speaker-tag tag-b-ask"; badgeB.innerText = "A (내 질문 만들기)";
+      badgeA.className = "speaker-tag tag-a"; badgeA.innerText = "B (상대방의 대답)";
       myRow.classList.add("question-mode");
     } else {
-      badgeA.className = "speaker-tag tag-a";
-      badgeA.innerText = "A (질문 / 상황)";
-      badgeB.className = "speaker-tag tag-b-ans";
-      badgeB.innerText = "B (내 답변)";
+      badgeA.className = "speaker-tag tag-a"; badgeA.innerText = "A (질문 / 상황)";
+      badgeB.className = "speaker-tag tag-b-ans"; badgeB.innerText = "B (내 답변)";
       myRow.classList.remove("question-mode");
     }
 
     document.getElementById("my-instruction").innerText = formatInstruction(q, isQuestionTask);
 
-    const awkEl = document.getElementById("awkward-wrap");
-    const paraEl = document.getElementById("paraphrase-wrap");
-    if (q.awkwardSentence && !q.isParaphrase) {
-      awkEl.style.display = "block";
-      awkEl.innerText = `다듬을 문장: "${q.awkwardSentence}"`;
-      paraEl.style.display = "none";
-    } else if (q.awkwardSentence && q.isParaphrase) {
-      paraEl.style.display = "block";
-      paraEl.innerText = `다른 표현으로 바꿔 말하기(Paraphrase): "${q.awkwardSentence}"`;
-      awkEl.style.display = "none";
-    } else {
-      awkEl.style.display = "none";
-      paraEl.style.display = "none";
-    }
+    const awkEl = document.getElementById("awkward-wrap"), paraEl = document.getElementById("paraphrase-wrap");
+    if (q.awkwardSentence && !q.isParaphrase) { awkEl.style.display = "block"; awkEl.innerText = `다듬을 문장: "${q.awkwardSentence}"`; paraEl.style.display = "none"; }
+    else if (q.awkwardSentence && q.isParaphrase) { paraEl.style.display = "block"; paraEl.innerText = `다른 표현으로 바꿔 말하기(Paraphrase): "${q.awkwardSentence}"`; awkEl.style.display = "none"; }
+    else { awkEl.style.display = "none"; paraEl.style.display = "none"; }
 
     document.getElementById("btn-back").style.display = currentIdx > 0 ? "block" : "none";
     document.getElementById("result-box").style.display = "none";
 
     const checkBtn = document.getElementById("btn-check");
     checkBtn.style.display = (q.type === "pair_match") ? "none" : "block";
-    checkBtn.disabled = false;
-    checkBtn.innerText = "정답 확인";
+    checkBtn.disabled = false; checkBtn.innerText = "정답 확인";
 
     document.getElementById("btn-skip").style.display = "block";
     setSkipLabel("⏭️ 건너뛰기");
@@ -1763,8 +1554,7 @@
     } else if (q.type === "choice" || q.type === "grammar_quiz") {
       currentStageMode = "choice";
       const choiceArea = document.getElementById("choice-area");
-      choiceArea.style.display = "flex";
-      choiceArea.innerHTML = "";
+      choiceArea.style.display = "flex"; choiceArea.innerHTML = "";
       const shufOpts = shuffleStrictly(q.options || []);
       q._renderedOptions = shufOpts;
       shufOpts.forEach((opt, idx) => {
@@ -1773,8 +1563,7 @@
         btn.innerHTML = `<span class="opt-text">${esc(opt.text)}</span>`;
         btn.onclick = () => {
           document.querySelectorAll(".option-card").forEach(el => el.classList.remove("selected"));
-          btn.classList.add("selected");
-          selectedOptionIdx = idx;
+          btn.classList.add("selected"); selectedOptionIdx = idx;
           speakText(opt.text, STUDENT_KIND, "me");
         };
         choiceArea.appendChild(btn);
@@ -1782,39 +1571,30 @@
     } else if (q.type === "pair_match") {
       currentStageMode = "pair";
       document.getElementById("pair-area").style.display = "grid";
-      const leftList = document.getElementById("pair-left-list");
-      const rightList = document.getElementById("pair-right-list");
-      leftList.innerHTML = "";
-      rightList.innerHTML = "";
-
+      const leftList = document.getElementById("pair-left-list"), rightList = document.getElementById("pair-right-list");
+      leftList.innerHTML = ""; rightList.innerHTML = "";
       const leftItems = shuffleStrictly((q.pairs || []).map((p, idx) => ({ text: p.idiom, id: idx })));
-      const rightBase = (q.pairs || []).map((p, idx) => ({ text: p.meaning, id: idx }));
-      const rightItems = derangePairs(leftItems, rightBase);
+      const rightItems = derangePairs(leftItems, (q.pairs || []).map((p, idx) => ({ text: p.meaning, id: idx })));
 
       leftItems.forEach(item => {
         const card = document.createElement("div");
-        card.className = "pair-card";
-        card.innerText = item.text;
+        card.className = "pair-card"; card.innerText = item.text;
         card.onclick = () => {
           if (card.classList.contains("matched")) return;
           document.querySelectorAll("#pair-left-list .pair-card").forEach(c => c.classList.remove("selected"));
-          card.classList.add("selected");
-          leftSelected = { card, id: item.id };
+          card.classList.add("selected"); leftSelected = { card, id: item.id };
           speakText(item.text, COACH_KIND, "coach");
           checkPair();
         };
         leftList.appendChild(card);
       });
-
       rightItems.forEach(item => {
         const card = document.createElement("div");
-        card.className = "pair-card";
-        card.innerText = item.text;
+        card.className = "pair-card"; card.innerText = item.text;
         card.onclick = () => {
           if (card.classList.contains("matched")) return;
           document.querySelectorAll("#pair-right-list .pair-card").forEach(c => c.classList.remove("selected"));
-          card.classList.add("selected");
-          rightSelected = { card, id: item.id };
+          card.classList.add("selected"); rightSelected = { card, id: item.id };
           checkPair();
         };
         rightList.appendChild(card);
@@ -1822,19 +1602,12 @@
     } else {
       currentStageMode = "keyword_speak";
       document.getElementById("speaking-area").style.display = "block";
-      refreshInAppTip();
-      setMicStatusDefault(isQuestionTask);
+      refreshInAppTip(); setMicStatusDefault(isQuestionTask);
       document.getElementById("speech-input").value = "";
       const container = document.getElementById("key-tags-container");
       container.innerHTML = "";
-      const base = (q.keywords && q.keywords.length) ? q.keywords : (q.chunks || []);
-      const rawKws = base.map(k => isQuestionTask ? toLowerHint(k) : k);
-      shuffleStrictly(rawKws).forEach(kw => {
-        const span = document.createElement("span");
-        span.className = "key-tag";
-        span.innerText = kw;
-        container.appendChild(span);
-      });
+      const rawKws = ((q.keywords && q.keywords.length) ? q.keywords : (q.chunks || [])).map(k => isQuestionTask ? toLowerHint(k) : k);
+      shuffleStrictly(rawKws).forEach(kw => { const span = document.createElement("span"); span.className = "key-tag"; span.innerText = kw; container.appendChild(span); });
     }
   }
 
@@ -1842,27 +1615,20 @@
     const els = [...container.querySelectorAll('.slot-chip:not(.dragging)')];
     return els.reduce((closest, child) => {
       const box = child.getBoundingClientRect();
-      const offsetX = x - box.left - box.width / 2;
-      const offsetY = Math.abs(y - (box.top + box.height / 2));
-      if (offsetY < 35 && offsetX < 0 && offsetX > closest.offset) {
-        return { offset: offsetX, element: child };
-      } else {
-        return closest;
-      }
+      const offsetX = x - box.left - box.width / 2, offsetY = Math.abs(y - (box.top + box.height / 2));
+      return (offsetY < 35 && offsetX < 0 && offsetX > closest.offset) ? { offset: offsetX, element: child } : closest;
     }, { offset: Number.NEGATIVE_INFINITY }).element;
   }
 
-  /* ---------- 짝맞추기 ---------- */
+  /* ---------- 짝맞추기 & 기록 ---------- */
   function checkPair() {
     if (!leftSelected || !rightSelected) return;
     unlockSfxOnce();
-    const l = leftSelected.card, r = rightSelected.card;
-    const q = activeList[currentIdx];
+    const l = leftSelected.card, r = rightSelected.card, q = activeList[currentIdx];
     if (leftSelected.id === rightSelected.id) {
       l.classList.remove("selected"); r.classList.remove("selected");
       l.classList.add("matched"); r.classList.add("matched");
-      matchedPairsCount++;
-      leftSelected = null; rightSelected = null;
+      matchedPairsCount++; leftSelected = null; rightSelected = null;
       if (matchedPairsCount === (q.pairs || []).length) {
         const clean = (pairMistakes === 0);
         recordOutcome(q, clean);
@@ -1892,8 +1658,8 @@
         missStreak = passed ? 0 : missStreak + 1;
         updateCombo();
       }
-    } else {
-      if (!passed) activeList.push(q);
+    } else if (!passed) {
+      activeList.push(q);
     }
   }
 
@@ -1901,39 +1667,29 @@
   function checkAnswer() {
     if (busy) return;
     unlockSfxOnce();
-    const q = activeList[currentIdx];
-    const box = document.getElementById("result-box");
-    const isQuestionTask = (q.type === "question_build");
+    const q = activeList[currentIdx], box = document.getElementById("result-box"), isQuestionTask = (q.type === "question_build");
 
     if (currentStageMode === "drag") {
       const chips = [...document.querySelectorAll("#slot .slot-chip")];
       if (chips.length === 0) { notify("단어를 탭해서 문장을 완성해 주세요!"); return; }
-      const userSent = chips.map(c => c.innerText).join(" ");
-      const passed = (normalizeText(userSent) === normalizeText(q.targetSentence));
-
+      const passed = (normalizeText(chips.map(c => c.innerText).join(" ")) === normalizeText(q.targetSentence));
       if (passed) {
         box.className = "box-correct";
         if (q._dragFallback) {
-          recordOutcome(q, true);
-          setMyExpression("happy");
+          recordOutcome(q, true); setMyExpression("happy");
           box.innerHTML = `✅ <strong>조립 완성!</strong> ${audioBtn(q.targetSentence)}<br>${esc(q.explanation || "")}`;
-          box.style.display = "block";
-          showNextButton();
-          return;
+          box.style.display = "block"; showNextButton(); return;
         }
-        setMyExpression("happy");
-        q._assembled = true;
+        setMyExpression("happy"); q._assembled = true;
         box.innerHTML = `✅ <strong>1단계 조립 완성!</strong> ${audioBtn(q.targetSentence)}<br>${esc(q.explanation || "")}<br><button type="button" class="btn btn-check" style="margin-top:10px; width:100%;" onclick="enterKeywordSpeakStep(activeList[currentIdx], ${isQuestionTask})">🎤 2단계: 핵심 어휘만 보고 직접 말해 보기 →</button>`;
         box.style.display = "block";
         document.getElementById("btn-check").style.display = "none";
         setSkipLabel("⏭️ 말하기 건너뛰기");
       } else {
-        recordOutcome(q, false);
-        setMyExpression("thinking");
+        recordOutcome(q, false); setMyExpression("thinking");
         box.className = "box-wrong";
         box.innerHTML = `❌ <strong>어순을 다시 확인해 보세요.</strong> (오답 라운드에서 다시 나와요)<br><strong>정답:</strong> "${esc(q.targetSentence)}" ${audioBtn(q.targetSentence)}<br>${esc(q.explanation || "")}`;
-        box.style.display = "block";
-        showNextButton();
+        box.style.display = "block"; showNextButton();
       }
       return;
     }
@@ -1948,32 +1704,18 @@
         const reason = opt.reason || (opt.isCorrect ? "자연스럽고 문법적으로 맞습니다." : "문맥이나 어법상 맞지 않습니다.");
         if (opt.isCorrect) cardEl.classList.add("correct-opt");
         else if (idx === selectedOptionIdx) cardEl.classList.add("wrong-opt");
-
         let rSpan = cardEl.querySelector(".opt-reason");
-        if (!rSpan) {
-          rSpan = document.createElement("span");
-          rSpan.className = "opt-reason";
-          cardEl.appendChild(rSpan);
-        }
+        if (!rSpan) { rSpan = document.createElement("span"); rSpan.className = "opt-reason"; cardEl.appendChild(rSpan); }
         rSpan.innerText = `${mark} ${reason}`;
       });
-
-      const chosen = q._renderedOptions[selectedOptionIdx];
-      const passed = Boolean(chosen.isCorrect);
+      const passed = Boolean(q._renderedOptions[selectedOptionIdx].isCorrect);
       recordOutcome(q, passed);
-
-      if (passed) {
-        setMyExpression("happy");
-        box.className = "box-correct";
-        box.innerHTML = `✅ <strong>정답입니다!</strong> ${esc(q.explanation || "")}`;
-      } else {
-        setMyExpression("thinking");
-        box.className = "box-wrong";
-        box.innerHTML = `❌ <strong>오답입니다.</strong> 각 보기의 이유를 확인해 보세요.<br>${esc(q.explanation || "")}`;
-      }
-      box.style.display = "block";
-      showNextButton();
-      return;
+      setMyExpression(passed ? "happy" : "thinking");
+      box.className = passed ? "box-correct" : "box-wrong";
+      box.innerHTML = passed
+        ? `✅ <strong>정답입니다!</strong> ${esc(q.explanation || "")}`
+        : `❌ <strong>오답입니다.</strong> 각 보기의 이유를 확인해 보세요.<br>${esc(q.explanation || "")}`;
+      box.style.display = "block"; showNextButton(); return;
     }
 
     const userText = document.getElementById("speech-input").value.trim();
@@ -1982,61 +1724,40 @@
 
     const sm = sentenceMatch(userText, q.targetSentence || "");
     if (sm.expLen >= 2 && sm.score >= 0.9 && sm.extra <= Math.ceil(sm.expLen * 0.4)) {
-      recordOutcome(q, true);
-      setMyExpression("happy");
+      recordOutcome(q, true); setMyExpression("happy");
       box.className = "box-correct";
       box.innerHTML = `✅ <strong>완벽해요!</strong> 거의 그대로 말했어요.<br><strong>모범 문장:</strong> "${esc(q.targetSentence)}" ${audioBtn(q.targetSentence)}`;
-      box.style.display = "block";
-      showNextButton();
-      return;
+      box.style.display = "block"; showNextButton(); return;
     }
 
-    const checkBtn = document.getElementById("btn-check");
-    const skipBtn = document.getElementById("btn-skip");
-    const backBtn = document.getElementById("btn-back");
-    busy = true;
-    checkBtn.disabled = true; skipBtn.disabled = true; backBtn.disabled = true;
+    const checkBtn = document.getElementById("btn-check"), skipBtn = document.getElementById("btn-skip"), backBtn = document.getElementById("btn-back");
+    busy = true; checkBtn.disabled = true; skipBtn.disabled = true; backBtn.disabled = true;
     checkBtn.innerText = "AI Coach 분석 중...";
     setChar("coach-box", COACH_KIND, "think");
     const askedIdx = currentIdx;
 
     apiPost({
-      action: "evaluate",
-      quizId: QUIZ_ID,
-      token: TOKEN,
-      spokenText: userText,
-      partnerSpeech: q.partnerSpeech || "",
-      targetSentence: q.targetSentence || "",
-      keywordsJson: JSON.stringify(q.keywords || []),
-      level: STUDENT_LEVEL,
-      goals: STUDENT_GOALS
+      action: "evaluate", quizId: QUIZ_ID, token: TOKEN,
+      spokenText: userText, partnerSpeech: q.partnerSpeech || "",
+      targetSentence: q.targetSentence || "", keywordsJson: JSON.stringify(q.keywords || []),
+      level: STUDENT_LEVEL, goals: STUDENT_GOALS
     })
       .then((res) => {
-        busy = false;
-        checkBtn.disabled = false; skipBtn.disabled = false; backBtn.disabled = false;
-        checkBtn.innerText = "정답 확인";
+        busy = false; checkBtn.disabled = false; skipBtn.disabled = false; backBtn.disabled = false; checkBtn.innerText = "정답 확인";
         if (askedIdx !== currentIdx) return;
         const passed = Boolean(res && res.passed);
         const model = (res && res.upgraded) || q.targetSentence || "";
         recordOutcome(q, passed);
         const note = (res && res.fallback) ? "<br><em>(AI 채점이 일시적으로 불가해 키워드 기준으로 임시 채점했어요)</em>" : "";
-
-        if (passed) {
-          setMyExpression("happy");
-          box.className = "box-correct";
-          box.innerHTML = `✅ <strong>좋아요!</strong><br>${esc(res.feedback || "")}<br><strong>추천 문장:</strong> "${esc(model)}" ${audioBtn(model)}${note}`;
-        } else {
-          setMyExpression("thinking");
-          box.className = "box-wrong";
-          box.innerHTML = `❌ <strong>AI Coach 피드백:</strong><br>${esc((res && res.feedback) || "")}<br><strong>모범 표현:</strong> "${esc(model)}" ${audioBtn(model)}${note}`;
-        }
-        box.style.display = "block";
-        showNextButton();
+        setMyExpression(passed ? "happy" : "thinking");
+        box.className = passed ? "box-correct" : "box-wrong";
+        box.innerHTML = passed
+          ? `✅ <strong>좋아요!</strong><br>${esc(res.feedback || "")}<br><strong>추천 문장:</strong> "${esc(model)}" ${audioBtn(model)}${note}`
+          : `❌ <strong>AI Coach 피드백:</strong><br>${esc((res && res.feedback) || "")}<br><strong>모범 표현:</strong> "${esc(model)}" ${audioBtn(model)}${note}`;
+        box.style.display = "block"; showNextButton();
       })
       .catch(() => {
-        busy = false;
-        checkBtn.disabled = false; skipBtn.disabled = false; backBtn.disabled = false;
-        checkBtn.innerText = "정답 확인";
+        busy = false; checkBtn.disabled = false; skipBtn.disabled = false; backBtn.disabled = false; checkBtn.innerText = "정답 확인";
         react("idle");
         if (askedIdx !== currentIdx) return;
         notify("채점 서버에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.");
@@ -2048,55 +1769,24 @@
     document.getElementById("btn-skip").style.display = "none";
     const nextBtn = document.getElementById("btn-next");
     nextBtn.style.display = "block";
-
     if (currentIdx === activeList.length - 1) {
-      if (!isReviewRound && wrongQueue.length > 0) {
-        nextBtn.innerText = `틀린 ${wrongQueue.length}문제 완전 정복 시작 🔥`;
-      } else {
-        nextBtn.innerText = "최종 리포트 보기 📊";
-      }
+      nextBtn.innerText = (!isReviewRound && wrongQueue.length > 0) ? `틀린 ${wrongQueue.length}문제 완전 정복 시작 🔥` : "최종 리포트 보기 📊";
     } else {
       nextBtn.innerText = "다음 →";
     }
   }
-
-  function prevQuestion() {
-    if (busy) return;
-    if (currentIdx > 0) {
-      currentIdx--;
-      loadQuestion();
-    }
-  }
-
-  function skipQuestion() {
-    if (busy) return;
-    const q = activeList[currentIdx];
-    recordOutcome(q, Boolean(q._assembled));
-    nextQuestion();
-  }
-
+  function prevQuestion() { if (!busy && currentIdx > 0) { currentIdx--; loadQuestion(); } }
+  function skipQuestion() { if (!busy) { const q = activeList[currentIdx]; recordOutcome(q, Boolean(q._assembled)); nextQuestion(); } }
   function nextQuestion() {
     if (busy) return;
     currentIdx++;
-    if (currentIdx < activeList.length) {
-      loadQuestion();
-    } else if (!isReviewRound && wrongQueue.length > 0) {
-      isReviewRound = true;
-      combo = 0;
-      missStreak = 0;
-      activeList = [...wrongQueue];
-      currentIdx = 0;
-      loadQuestion();
-    } else {
-      showEbbinghausReport();
-    }
+    if (currentIdx < activeList.length) loadQuestion();
+    else if (!isReviewRound && wrongQueue.length > 0) { isReviewRound = true; combo = 0; missStreak = 0; activeList = [...wrongQueue]; currentIdx = 0; loadQuestion(); }
+    else showEbbinghausReport();
   }
 
   /* ---------- 최종 리포트 ---------- */
-  function missedLabel(q) {
-    if (q.type === "pair_match") return (q.pairs || []).map(p => p.idiom).join(", ");
-    return q.targetSentence || "";
-  }
+  function missedLabel(q) { return q.type === "pair_match" ? (q.pairs || []).map(p => p.idiom).join(", ") : (q.targetSentence || ""); }
 
   function showEbbinghausReport() {
     const total = baseQuestions.length;
@@ -2106,34 +1796,24 @@
     const stars = ratio >= 0.9 ? "⭐⭐⭐" : (ratio >= 0.6 ? "⭐⭐☆" : "⭐☆☆");
     const cheer = ratio >= 0.75;
     const missed = baseQuestions.filter(q => firstRoundResults[q.id] !== true).map(missedLabel).filter(Boolean).slice(0, 6);
-
     const countStep = (stepNum) => {
       const items = baseQuestions.filter(q => (q.step || 1) === stepNum);
-      const ok = items.filter(q => firstRoundResults[q.id] === true).length;
-      return `${ok} / ${items.length}`;
+      return `${items.filter(q => firstRoundResults[q.id] === true).length} / ${items.length}`;
     };
 
     document.getElementById("quiz-card").innerHTML = `
       <div style="text-align: center; padding: 6px 6px 14px;">
-        <div class="result-stage">
-          <div id="res-me" class="char-box"></div>
-          <div id="res-coach" class="char-box"></div>
-        </div>
+        <div class="result-stage"><div id="res-me" class="char-box"></div><div id="res-coach" class="char-box"></div></div>
         <div class="stars">${stars}</div>
         <h2 style="color: #0f172a; margin: 0 0 6px; font-size: 20px;">${cheer ? "MISSION CLEAR! 🎉" : "수고했어요! 오답까지 정복 완료 💪"}</h2>
-        <div class="score-circle">
-          <div class="score-num">${esc(scoreStr)}</div>
-          <div class="score-label">1ST TRY</div>
-        </div>
+        <div class="score-circle"><div class="score-num">${esc(scoreStr)}</div><div class="score-label">1ST TRY</div></div>
         <p id="save-status" style="color: #64748b; font-size: 13px; margin: 0 0 18px; line-height: 1.4;">기록을 저장하는 중…</p>
-
         <div class="ebbinghaus-box">
           <div class="eb-title">🧠 단계별 첫 시도 성취도</div>
           <div class="eb-row"><span><strong>Step 1. 최근 수업</strong></span><span><strong>${countStep(1)}</strong></span></div>
           <div class="eb-row"><span><strong>Step 2. 중기 복습</strong></span><span><strong>${countStep(2)}</strong></span></div>
           <div class="eb-row"><span><strong>Step 3. 장기 각인</strong></span><span><strong>${countStep(3)}</strong></span></div>
         </div>
-
         <button class="btn btn-check" style="width:100%;" onclick="initQuiz()">처음부터 다시 풀기 🔄</button>
       </div>
     `;
@@ -2141,17 +1821,10 @@
     setChar("res-coach", COACH_KIND, cheer ? "cheer" : "happy");
     playFx(cheer ? "finale" : "right");
 
-    apiPost({
-      action: "complete",
-      quizId: QUIZ_ID,
-      token: TOKEN,
-      scoreText: scoreStr,
-      missedJson: JSON.stringify(missed)
-    })
+    apiPost({ action: "complete", quizId: QUIZ_ID, token: TOKEN, scoreText: scoreStr, missedJson: JSON.stringify(missed) })
       .then((res) => {
-        const ok = Boolean(res && res.ok);
         const el = document.getElementById("save-status");
-        if (el) el.innerText = ok
+        if (el) el.innerText = (res && res.ok)
           ? "완료 기록이 저장되었습니다. 틀린 표현은 다음 회차에 새 상황으로 다시 나와요!"
           : "⚠️ 기록 저장을 확인하지 못했어요. 이 화면을 캡처해 선생님께 보내 주세요.";
       })
