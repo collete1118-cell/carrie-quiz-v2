@@ -210,7 +210,7 @@
   .btn-next { background: #10b981; border-bottom-color: #059669; }
   .btn-skip { background: #f1f5f9; color: #64748b; border-bottom-color: #cbd5e1; }
 
-  /* ---------- 건희(중학생) 전용 귀여운 캔디 파스텔 테마 ---------- */
+  /* ---------- 케빈/건희(중학생) 전용 귀여운 캔디 파스텔 테마 ---------- */
   body.kid-theme {
     background-color: #e0f7ff;
     background-image:
@@ -291,7 +291,7 @@
   <div class="progress-bg"><div id="progress" class="progress-fill" style="width: 8.3%;"></div></div>
 
   <div class="dialogue-stage" id="dialogue-stage">
-    <!-- 코치(상대방) -->
+    <!-- 코치(Carrie 고정) -->
     <div class="partner-row">
       <div class="char-col">
         <div id="coach-box" class="char-box"></div>
@@ -369,7 +369,7 @@
   const _params = new URLSearchParams(window.location.search);
   const QUIZ_ID = _params.get("qid") || "";
   const TOKEN = _params.get("t") || "";
-  const CHAR_OVERRIDE = (_params.get("char") || "").toLowerCase();
+  const CHAR_OVERRIDE = (_params.get("char") || "").toLowerCase(); // 미리보기: ?char=kid | boy | girl2 | girl
 
   async function apiGet(paramsObj) {
     const qs = new URLSearchParams(paramsObj).toString();
@@ -390,16 +390,16 @@
   }
 
   function isKidStudent(name) {
-    return /건희|geonhee|gunhee/i.test(String(name || "").trim());
+    return /건희|geonhee|gunhee|케빈|kevin/i.test(String(name || "").trim());
   }
 
   let baseQuestions = [];
   let STUDENT_NAME = "";
   let STUDENT_LEVEL = "";
   let STUDENT_GOALS = "";
-  let STUDENT_KIND = ["boy", "girl", "neutral", "kid"].includes(CHAR_OVERRIDE) ? CHAR_OVERRIDE : "neutral";
+  let STUDENT_KIND = ["boy", "girl", "girl2", "neutral", "kid"].includes(CHAR_OVERRIDE) ? CHAR_OVERRIDE : "neutral";
 
-  /* ---------- 캐릭터 (SVG — 건희 전용 중학생 소년 포함) ---------- */
+  /* ---------- 예비 SVG 캐릭터 (webp 없을 때만 사용) ---------- */
   const SKIN = "#ffd9b8";
   const PALETTE = {
     boy:     { hair: "#3b2a20", shirt: "#38bdf8", shirt2: "#0ea5e9" },
@@ -410,88 +410,6 @@
 
   function sparkle(x, y, s, color, delay) {
     return `<path class="spark" style="animation-delay:${delay}s" transform="translate(${x} ${y}) scale(${s})" d="M0 -8 Q1 -1 8 0 Q1 1 0 8 Q-1 1 -8 0 Q-1 -1 0 -8Z" fill="${color}"/>`;
-  }
-
-  function kidBoySVG(mood) {
-    const m = mood || "idle", hair = "#3b2820", skin = "#ffe0c4", hoodie = "#38bdf8", hoodieDark = "#0284c7";
-    const L = 46, R = 74, Y = 64;
-    const cuteEye = (cx, dy, rx, ry) =>
-      `<ellipse cx="${cx}" cy="${Y + dy}" rx="${rx}" ry="${ry}" fill="#1e293b"/>` +
-      `<circle cx="${cx + 2}" cy="${Y + dy - 2.2}" r="2.2" fill="#fff"/>` +
-      `<circle cx="${cx - 1.5}" cy="${Y + dy + 2}" r="1.1" fill="#fff" opacity="0.85"/>`;
-    const arcEye = (cx) => `<path d="M${cx - 6.5} ${Y + 2} Q${cx} ${Y - 7} ${cx + 6.5} ${Y + 2}" stroke="#1e293b" stroke-width="3.6" stroke-linecap="round" fill="none"/>`;
-    let eyes = "", mouth = "", brows = "", extra = "", arms = "";
-
-    if (m === "happy" || m === "cheer" || m === "laugh" || m === "shout") {
-      eyes = arcEye(L) + arcEye(R);
-      const wide = (m === "cheer" || m === "laugh" || m === "shout");
-      mouth = wide
-        ? `<path d="M49 77 Q60 95 71 77 Z" fill="#ef4444"/><path d="M54 85 Q60 91 66 85 Q60 81 54 85Z" fill="#fda4af"/>`
-        : `<path d="M51 77 Q60 88 69 77" stroke="#991b1b" stroke-width="3.2" stroke-linecap="round" fill="none"/>`;
-      if (wide) {
-        arms = `<path d="M29 108 Q10 92 14 66" stroke="${hoodie}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="14" cy="60" r="6.8" fill="${skin}"/>` +
-               `<path d="M91 108 Q110 92 106 66" stroke="${hoodie}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="106" cy="60" r="6.8" fill="${skin}"/>`;
-        extra = sparkle(16, 26, 1.2, "#facc15", 0) + sparkle(104, 24, 1.35, "#fb7185", 0.3) + sparkle(98, 92, 0.9, "#34d399", 0.6);
-      } else {
-        extra = sparkle(101, 28, 1.0, "#facc15", 0) + sparkle(20, 34, 0.75, "#34d399", 0.4);
-      }
-    } else if (m === "wink") {
-      eyes = cuteEye(L, 0, 4.8, 5.8) + arcEye(R);
-      mouth = `<path d="M52 78 Q60 87 69 76" stroke="#991b1b" stroke-width="3.2" stroke-linecap="round" fill="none"/>`;
-      extra = sparkle(100, 30, 1.0, "#facc15", 0.1);
-    } else if (m === "wow") {
-      eyes = `<circle cx="${L}" cy="${Y}" r="6.5" fill="#1e293b"/><circle cx="${L + 2}" cy="${Y - 2}" r="2.4" fill="#fff"/>` +
-             `<circle cx="${R}" cy="${Y}" r="6.5" fill="#1e293b"/><circle cx="${R + 2}" cy="${Y - 2}" r="2.4" fill="#fff"/>`;
-      mouth = `<ellipse cx="60" cy="81" rx="6.5" ry="7.5" fill="#ef4444"/><ellipse cx="60" cy="84" rx="4" ry="3.2" fill="#fda4af"/>`;
-      extra = sparkle(16, 24, 1.2, "#facc15", 0) + sparkle(104, 24, 1.2, "#38bdf8", 0.25);
-    } else if (m === "think" || m === "oops") {
-      eyes = cuteEye(L, -1, 4.6, 5.4) + cuteEye(R, -1, 4.6, 5.4);
-      brows = m === "oops"
-        ? `<path d="M38 54 L53 50" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/><path d="M67 50 L82 54" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/>`
-        : `<path d="M39 51 Q46 46 53 51" stroke="${hair}" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M67 53 L80 52" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/>`;
-      mouth = m === "oops"
-        ? `<path d="M52 81 Q56 76 60 80 Q64 84 68 79" stroke="#991b1b" stroke-width="2.8" stroke-linecap="round" fill="none"/>`
-        : `<path d="M54 81 Q60 77 66 81" stroke="#991b1b" stroke-width="2.8" stroke-linecap="round" fill="none"/>`;
-      extra = m === "oops"
-        ? `<path d="M95 40 Q100 48 95 54 Q90 48 95 40Z" fill="#38bdf8"/>`
-        : `<text x="93" y="34" font-size="23" font-weight="900" fill="#0ea5e9" font-family="sans-serif">?</text>`;
-    } else if (m === "angry") {
-      eyes = cuteEye(L, 0.5, 4.8, 5.4) + cuteEye(R, 0.5, 4.8, 5.4);
-      brows = `<path d="M38 51 L54 56" stroke="${hair}" stroke-width="3" stroke-linecap="round"/><path d="M66 56 L82 51" stroke="${hair}" stroke-width="3" stroke-linecap="round"/>`;
-      mouth = `<path d="M53 84 Q60 77 67 84" stroke="#991b1b" stroke-width="3" stroke-linecap="round" fill="none"/>`;
-      extra = `<path d="M92 32 L98 38 M98 32 L92 38" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>`;
-    } else if (m === "sad" || m === "cry") {
-      eyes = cuteEye(L, 1.5, 4.5, 5.2) + cuteEye(R, 1.5, 4.5, 5.2);
-      brows = `<path d="M38 56 L53 50" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/><path d="M67 50 L82 56" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/>`;
-      mouth = m === "cry"
-        ? `<path d="M52 85 Q60 75 68 85 Z" fill="#ef4444"/>`
-        : `<path d="M53 84 Q60 77 67 84" stroke="#991b1b" stroke-width="2.8" stroke-linecap="round" fill="none"/>`;
-      extra = `<path d="M40 72 Q42 78 39 81 Q36 78 40 72Z" fill="#60a5fa"/><path d="M80 72 Q82 78 79 81 Q76 78 80 72Z" fill="#60a5fa"/>` +
-              (m === "cry" ? `<path d="M36 82 Q38 88 35 91 Q32 88 36 82Z" fill="#38bdf8"/><path d="M84 82 Q86 88 83 91 Q80 88 84 82Z" fill="#38bdf8"/>` : "");
-    } else if (m === "talk") {
-      eyes = `<g class="eyes">${cuteEye(L, 0, 4.8, 5.8)}${cuteEye(R, 0, 4.8, 5.8)}</g>`;
-      mouth = `<ellipse class="talk-mouth" cx="60" cy="80" rx="5.2" ry="5.6" fill="#dc2626"/>`;
-    } else if (m === "listen") {
-      eyes = `<g class="eyes">${cuteEye(L, 0, 5.2, 6.2)}${cuteEye(R, 0, 5.2, 6.2)}</g>`;
-      mouth = `<ellipse cx="60" cy="80" rx="3.8" ry="3.4" fill="#991b1b"/>`;
-      extra = `<path d="M23 62 Q21 20 60 20 Q99 20 97 62" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round"/><rect x="16" y="56" width="12" height="22" rx="6" fill="#f97316"/><rect x="92" y="56" width="12" height="22" rx="6" fill="#f97316"/>`;
-    } else {
-      eyes = `<g class="eyes">${cuteEye(L, 0, 4.8, 5.8)}${cuteEye(R, 0, 4.8, 5.8)}</g>`;
-      mouth = `<path d="M53 78 Q60 84 67 78" stroke="#991b1b" stroke-width="3" stroke-linecap="round" fill="none"/>`;
-    }
-    const cheeks = `<ellipse cx="36" cy="75" rx="7" ry="4" fill="#fb7185" opacity="${m === "think" ? 0.4 : 0.52}"/><ellipse cx="84" cy="75" rx="7" ry="4" fill="#fb7185" opacity="${m === "think" ? 0.4 : 0.52}"/>`;
-    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      ${arms}
-      <path d="M22 122 Q24 96 60 96 Q96 96 98 122 Z" fill="${hoodie}"/>
-      <path d="M36 99 Q60 90 84 99 Q60 113 36 99Z" fill="${hoodieDark}"/>
-      <path d="M53 105 L52 117 M67 105 L68 117" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="52" cy="117" r="2.2" fill="#facc15"/><circle cx="68" cy="117" r="2.2" fill="#facc15"/>
-      <circle cx="25" cy="66" r="6.8" fill="${skin}"/><circle cx="95" cy="66" r="6.8" fill="${skin}"/>
-      <circle cx="60" cy="62" r="35" fill="${skin}"/>
-      <path d="M55 24 Q60 8 68 15 Q63 18 65 25Z" fill="${hair}"/>
-      <path d="M24 62 Q20 22 60 20 Q100 22 96 62 Q92 48 84 44 L80 54 Q74 44 66 43 L62 53 Q54 43 44 45 L40 54 Q32 46 24 62Z" fill="${hair}"/>
-      ${cheeks}${eyes}${brows}${mouth}${extra}
-    </svg>`;
   }
 
   function eyesSVG(m) {
@@ -522,41 +440,40 @@
   }
 
   function charSVG(kind, mood) {
-    if (kind === "kid") return kidBoySVG(mood);
-    const m = mood || "idle", P = PALETTE[kind] || PALETTE.neutral;
+    const k = (kind === "girl2") ? "girl" : (kind === "kid" ? "boy" : kind);
+    const m = mood || "idle", P = PALETTE[k] || PALETTE.neutral;
     let back = "", front = "", body = "", acc = "", extra = "", arms = "";
     body = `<path d="M22 122 Q22 96 60 96 Q98 96 98 122 Z" fill="${P.shirt}"/>`;
-    if (kind === "boy") body += `<path d="M46 97 L60 109 L74 97 Z" fill="#fff"/>`;
-    if (kind === "girl") body += `<path d="M48 97 Q60 107 72 97" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="60" cy="106" r="3" fill="#fde047"/>`;
-    if (kind === "neutral") body += `<path d="M34 100 Q60 86 86 100 Q60 114 34 100Z" fill="${P.shirt2}"/><path d="M54 104 L53 116 M66 104 L67 116" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
-    if (kind === "coach") body += `<path d="M50 97 L60 112 L70 97Z" fill="#fff"/><path d="M44 97 L60 120 L50 123 L36 101Z" fill="${P.shirt2}"/><path d="M76 97 L60 120 L70 123 L84 101Z" fill="${P.shirt2}"/>`;
-    if (kind === "boy") {
+    if (k === "boy") body += `<path d="M46 97 L60 109 L74 97 Z" fill="#fff"/>`;
+    if (k === "girl") body += `<path d="M48 97 Q60 107 72 97" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="60" cy="106" r="3" fill="#fde047"/>`;
+    if (k === "neutral") body += `<path d="M34 100 Q60 86 86 100 Q60 114 34 100Z" fill="${P.shirt2}"/><path d="M54 104 L53 116 M66 104 L67 116" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
+    if (k === "coach") body += `<path d="M50 97 L60 112 L70 97Z" fill="#fff"/><path d="M44 97 L60 120 L50 123 L36 101Z" fill="${P.shirt2}"/><path d="M76 97 L60 120 L70 123 L84 101Z" fill="${P.shirt2}"/>`;
+    if (k === "boy") {
       front = `<path d="M44 28 L50 9 L58 22 L67 7 L72 24 L80 12 L82 30Z" fill="${P.hair}"/><path d="M26 56 Q22 20 60 18 Q98 20 94 56 Q90 42 76 38 Q64 46 48 38 Q32 42 26 56Z" fill="${P.hair}"/>`;
-    } else if (kind === "girl") {
+    } else if (k === "girl") {
       back = `<circle cx="19" cy="46" r="11" fill="${P.hair}"/><circle cx="101" cy="46" r="11" fill="${P.hair}"/><path d="M22 62 Q14 18 60 16 Q106 18 98 62 L98 86 Q88 96 84 76 L36 76 Q32 96 22 86Z" fill="${P.hair}"/>`;
-      front = `<path d="M27 56 Q26 22 60 20 Q94 22 93 56 Q84 36 66 36 Q56 44 44 38 Q32 42 27 56Z" fill="${P.hair}"/><circle cx="21" cy="56" r="3.6" fill="#f9a8d4"/><circle cx="99" cy="56" r="3.6" fill="#f9a8d4"/><path transform="translate(82 33)" d="M0 -6 L1.8 -1.8 L6.4 -1.5 L2.9 1.4 L4 6 L0 3.4 L-4 6 L-2.9 1.4 L-6.4 -1.5 L-1.8 -1.8Z" fill="#fde047"/>`;
-    } else if (kind === "neutral") {
-      front = `<path d="M24 46 Q22 12 60 10 Q98 12 96 46Z" fill="${P.shirt2}"/><rect x="23" y="38" width="74" height="13" rx="6.5" fill="${P.shirt}"/><circle cx="60" cy="9" r="6.5" fill="#fff"/><path d="M26 52 Q27 62 30 67 L31 52Z M94 52 Q93 62 90 67 L89 52Z" fill="${P.hair}"/>`;
+      front = `<path d="M27 56 Q26 22 60 20 Q94 22 93 56 Q84 36 66 36 Q56 44 44 38 Q32 42 27 56Z" fill="${P.hair}"/><circle cx="21" cy="56" r="3.6" fill="#f9a8d4"/><circle cx="99" cy="56" r="3.6" fill="#f9a8d4"/>`;
+    } else if (k === "neutral") {
+      front = `<path d="M24 46 Q22 12 60 10 Q98 12 96 46Z" fill="${P.shirt2}"/><rect x="23" y="38" width="74" height="13" rx="6.5" fill="${P.shirt}"/><circle cx="60" cy="9" r="6.5" fill="#fff"/>`;
     } else {
       back = `<circle cx="60" cy="14" r="11" fill="${P.hair}"/><path d="M24 60 Q16 20 60 18 Q104 20 96 60 Q92 80 86 72 L34 72 Q28 80 24 60Z" fill="${P.hair}"/>`;
       front = `<path d="M26 54 Q30 24 60 22 Q90 24 94 54 Q80 34 62 38 Q42 34 26 54Z" fill="${P.hair}"/>`;
-      acc += `<circle cx="46" cy="60" r="11" fill="rgba(186,230,253,0.28)" stroke="#334155" stroke-width="2.6"/><circle cx="74" cy="60" r="11" fill="rgba(186,230,253,0.28)" stroke="#334155" stroke-width="2.6"/><path d="M57 59 Q60 56.5 63 59" stroke="#334155" stroke-width="2.4" fill="none"/><path d="M35 58 L29 55 M85 58 L91 55" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>`;
     }
     if (m === "cheer") {
       arms = `<path d="M30 104 Q9 92 13 64" stroke="${P.shirt}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="13" cy="58" r="7" fill="${SKIN}"/><path d="M90 104 Q111 92 107 64" stroke="${P.shirt}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="107" cy="58" r="7" fill="${SKIN}"/>`;
-      extra = sparkle(14, 26, 1.1, "#fde047", 0) + sparkle(106, 22, 1.3, "#fb7185", 0.3) + sparkle(100, 96, 0.9, "#38bdf8", 0.6);
+      extra = sparkle(14, 26, 1.1, "#fde047", 0) + sparkle(106, 22, 1.3, "#fb7185", 0.3);
     } else if (m === "happy") extra = sparkle(100, 26, 0.9, "#fde047", 0);
     else if (m === "oops") extra = `<path d="M92 36 Q97 44 92 49 Q87 44 92 36Z" fill="#7dd3fc"/>`;
     else if (m === "think") extra = `<text x="92" y="30" font-size="24" font-weight="800" fill="#64748b" font-family="sans-serif">?</text>`;
-    else if (m === "listen") extra = `<path d="M24 58 Q22 20 60 20 Q98 20 96 58" stroke="#334155" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="17" y="54" width="13" height="23" rx="6.5" fill="#ef4444"/><rect x="90" y="54" width="13" height="23" rx="6.5" fill="#ef4444"/>`;
     const cheeks = (m === "oops" || m === "think") ? "" : `<ellipse cx="37" cy="72" rx="6" ry="3.6" fill="#fda4af" opacity="0.65"/><ellipse cx="83" cy="72" rx="6" ry="3.6" fill="#fda4af" opacity="0.65"/>`;
     return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${arms}${back}${body}<circle cx="26" cy="62" r="6.5" fill="${SKIN}"/><circle cx="94" cy="62" r="6.5" fill="${SKIN}"/><circle cx="60" cy="58" r="34" fill="${SKIN}"/>${cheeks}${front}${eyesSVG(m)}${acc}${mouthSVG(m)}${extra}</svg>`;
   }
 
-  /* ---------- 일러스트 캐릭터(사진형) : chars/ 전체 표정 연동 + 안전 폴백 ---------- */
+  /* ---------- 일러스트 캐릭터(사진형) : Carrie(girl) 고정 + girl2 + kid + boy ---------- */
   let SPRITES_OK = true;
   let COACH_KIND = "girl";
-  const SPRITE_KINDS = { boy: 1, girl: 1 };
+  const SPRITE_KINDS = { boy: 1, girl: 1, girl2: 1, kid: 1 };
+  const MISSING_SPRITES = {};
   const SPRITE_MAP = {
     idle: "idle", happy: "happy", cheer: "laugh", laugh: "laugh",
     wink: "wink", wow: "wow", shout: "shout",
@@ -572,10 +489,10 @@
   }
 
   function preloadSprites() {
-    ["boy", "girl"].forEach(k => ["idle", "happy", "laugh", "wink", "think", "wow", "sad", "cry", "shout"].forEach(n => {
+    ["boy", "girl", "girl2", "kid"].forEach(k => ["idle", "happy", "laugh", "wink", "think", "wow", "sad", "cry", "shout"].forEach(n => {
       const im = new Image(); im.src = `chars/${k}_${n}.webp`;
     }));
-    const ga = new Image(); ga.src = "chars/girl_angry.webp";
+    ["girl", "girl2", "kid"].forEach(k => { const im = new Image(); im.src = `chars/${k}_angry.webp`; });
   }
 
   function rerenderCharacters() {
@@ -591,7 +508,7 @@
     el.dataset.mood = mood;
     el.classList.add("mood-" + mood);
 
-    if (SPRITES_OK && SPRITE_KINDS[kind]) {
+    if (SPRITES_OK && SPRITE_KINDS[kind] && !MISSING_SPRITES[kind]) {
       document.body.classList.add("photo-mode");
       let img = el.querySelector("img");
       if (!img) {
@@ -603,6 +520,11 @@
       }
       img.onerror = () => {
         if (img.src.indexOf("_idle.webp") === -1) { img.src = `chars/${kind}_idle.webp`; return; }
+        MISSING_SPRITES[kind] = true;
+        if (kind !== "girl") {
+          el.innerHTML = charSVG(kind, SVG_MOOD_FALLBACK[mood] || mood);
+          return;
+        }
         if (!SPRITES_OK) return;
         SPRITES_OK = false;
         document.body.classList.remove("photo-mode");
@@ -619,14 +541,14 @@
         }, 220);
       }
     } else {
-      if (kind === "kid" && SPRITES_OK) document.body.classList.add("photo-mode");
-      else if (boxId === "me-char-box" && !SPRITE_KINDS[COACH_KIND]) document.body.classList.remove("photo-mode");
-      el.innerHTML = charSVG(kind, kind === "kid" ? mood : (SVG_MOOD_FALLBACK[mood] || mood));
+      if (SPRITES_OK && !MISSING_SPRITES[COACH_KIND]) document.body.classList.add("photo-mode");
+      else if (boxId === "me-char-box") document.body.classList.remove("photo-mode");
+      el.innerHTML = charSVG(kind, SVG_MOOD_FALLBACK[mood] || mood);
     }
   }
 
   function updateCoach() {
-    COACH_KIND = (STUDENT_KIND === "boy" || STUDENT_KIND === "kid") ? "girl" : (STUDENT_KIND === "girl" ? "boy" : "coach");
+    COACH_KIND = "girl"; // Carrie는 항상 처음 여자 캐릭터로 고정
     const n = document.getElementById("coach-name");
     if (n) n.textContent = "Carrie";
   }
@@ -636,7 +558,7 @@
   function kindFromGender(g) {
     const s = String(g || "").trim().toLowerCase();
     if (/^(m$|male|boy|man|남)/.test(s)) return "boy";
-    if (/^(f$|female|girl|woman|여)/.test(s)) return "girl";
+    if (/^(f$|female|girl|woman|여)/.test(s)) return "girl2"; // 여학생은 단발머리 girl2
     return "neutral";
   }
 
@@ -891,7 +813,7 @@
     } else if (kind === "wrong") {
       if (missStreak >= 2) {
         me = "cry";
-        coach = COACH_KIND === "girl" ? pick(["angry", "cry", "sad"]) : pick(["sad", "cry", "think"]);
+        coach = pick(["angry", "cry", "sad"]);
         text = "괜찮아요, 다시 가보자 🌱";
       } else {
         me = pick(["sad", "think", "cry"]); coach = pick(["think", "sad"]);
@@ -954,9 +876,10 @@
     return raw.replace(/위 대답/g, "아래 대답").replace(/A's response/g, "B's response below");
   }
 
-  /* ---------- 음성 합성 (캐릭터 성별 엄격 분리 + 기계음 전면 차단) ---------- */
-  let bestFemaleVoice = null;
-  let bestMaleVoice = null;
+  /* ---------- 음성 합성 (Carrie 1순위 여 / girl2 2순위 여 / Kevin 청소년 톤 / 성인 남) ---------- */
+  let bestFemaleVoice = null;   // Carrie(코치) 고정 여성 음성
+  let bestFemaleVoice2 = null;  // 여학생(girl2) 전용 다른 여성 음성
+  let bestMaleVoice = null;     // 남학생 & 케빈/건희 남성 음성
   let _ttsTimer = null;
   let _curUtters = [];
 
@@ -994,13 +917,16 @@
     if (!('speechSynthesis' in window)) return;
     const voices = window.speechSynthesis.getVoices() || [];
     if (!voices.length) return;
-    const pickFor = (want) => {
-      let best = null, bestSc = -1500;
-      voices.forEach(v => { const sc = scoreVoiceForGender(v, want); if (sc > bestSc) { bestSc = sc; best = v; } });
-      return best;
-    };
-    bestFemaleVoice = pickFor("female");
-    bestMaleVoice = pickFor("male");
+    const ranked = (want) => voices
+      .map(v => ({ v, sc: scoreVoiceForGender(v, want) }))
+      .filter(x => x.sc > -500)
+      .sort((a, b) => b.sc - a.sc)
+      .map(x => x.v);
+    const females = ranked("female");
+    const males = ranked("male");
+    bestFemaleVoice = females[0] || null;
+    bestFemaleVoice2 = females.find(v => !bestFemaleVoice || v.name !== bestFemaleVoice.name) || bestFemaleVoice;
+    bestMaleVoice = males[0] || null;
   }
   if ('speechSynthesis' in window) {
     window.speechSynthesis.onvoiceschanged = initVoices;
@@ -1030,8 +956,23 @@
         try {
           if (typeof synth.resume === "function") synth.resume();
           initVoices();
-          const wantMale = (kind === "boy" || kind === "kid");
-          const chosenVoice = wantMale ? (bestMaleVoice || bestFemaleVoice) : (bestFemaleVoice || bestMaleVoice);
+          const isKid = (kind === "kid");
+          const wantMale = (kind === "boy" || isKid);
+          const isFemaleStudent = (kind === "girl2" || (role === "me" && kind === "girl"));
+
+          let chosenVoice, pitch = 1.0, rate = 0.94;
+          if (wantMale) {
+            chosenVoice = bestMaleVoice || bestFemaleVoice;
+            if (isKid) { pitch = 1.16; rate = 0.98; } // 케빈/건희: 밝고 젊은 청소년 톤
+          } else if (isFemaleStudent) {
+            chosenVoice = bestFemaleVoice2 || bestFemaleVoice || bestMaleVoice;
+            if (chosenVoice && bestFemaleVoice && chosenVoice.name === bestFemaleVoice.name) {
+              pitch = 1.08; rate = 0.96; // 기기에 여성 음성이 1개뿐일 때 Carrie와 톤 분리
+            }
+          } else {
+            chosenVoice = bestFemaleVoice || bestMaleVoice; // Carrie(코치) 고정
+          }
+
           const chunks = (clean.match(/[^.!?;]+[.!?;]*/g) || [clean]).map(s => s.trim()).filter(Boolean);
           _curUtters = [];
 
@@ -1040,7 +981,7 @@
             _curUtters.push(u);
             if (chosenVoice) { u.voice = chosenVoice; u.lang = chosenVoice.lang || 'en-US'; }
             else { u.lang = 'en-US'; }
-            u.rate = 0.94; u.pitch = 1.0; u.volume = 1.0;
+            u.rate = rate; u.pitch = pitch; u.volume = 1.0;
             if (i === 0) u.onstart = () => setChar(animElId, animKind, "talk");
             if (i === chunks.length - 1) u.onend = () => { setChar(animElId, animKind, restoreMood); _curUtters = []; };
             u.onerror = () => { setChar(animElId, animKind, restoreMood); _curUtters = []; };
@@ -1065,7 +1006,7 @@
     speakText(q.targetSentence || q.partnerSpeech || "", STUDENT_KIND, "me");
   }
 
-  /* ---------- 음성 인식 (STT 정확도·관용 표현·숫자 보정 + 침묵 자동 종료) ---------- */
+  /* ---------- 음성 인식 (유연한 STT 발음·복합어 문맥 보정 + 침묵 자동 종료) ---------- */
   const CONTRACTIONS = {
     "i'm": "i am", "you're": "you are", "he's": "he is", "she's": "she is", "it's": "it is", "that's": "that is",
     "we're": "we are", "they're": "they are", "i've": "i have", "you've": "you have", "we've": "we have", "they've": "they have",
@@ -1081,6 +1022,7 @@
     "40": "forty", "50": "fifty", "100": "hundred", "1st": "first", "2nd": "second", "3rd": "third"
   };
   const FILLER_WORDS = new Set(["a", "an", "the", "um", "uh", "ah", "well"]);
+  const KEEP_GRAMMAR = new Set(["was","were","have","has","had","did","does","went","want","will","would","can","could","should","may","might","this","that","these","those","here","there","him","her","his","she","they","them","our","your"]);
 
   function tokenizeSpeech(str) {
     const base = String(str || "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9'\s]/g, " ").split(/\s+/).filter(Boolean);
@@ -1109,9 +1051,77 @@
     if (a === b) return true;
     const L = Math.max(a.length, b.length);
     if (L >= 4 && editDistance(a, b) <= 1) return true;
-    if (L >= 8 && editDistance(a, b) <= 2) return true;
+    if (L >= 7 && editDistance(a, b) <= 2) return true;
     return false;
   }
+  function soundKey(w) {
+    const s = String(w || "").toLowerCase().replace(/[^a-z]/g, "");
+    if (!s) return "";
+    const head = s[0].replace(/[ckq]/, "k").replace(/[gj]/, "j").replace(/[sz]/, "s").replace(/v/, "f");
+    const rest = s.slice(1).replace(/ph/g, "f").replace(/gh/g, "").replace(/[ckq]/g, "k").replace(/[gj]/g, "j").replace(/v/g, "f").replace(/[aeiouyhw]/g, "").replace(/(.)\1+/g, "$1");
+    return head + rest;
+  }
+  function soundsClose(a, b) {
+    if (!a || !b) return false;
+    if (wordsMatch(a, b)) return true;
+    const ka = soundKey(a), kb = soundKey(b);
+    if (!ka || !kb || ka[0] !== kb[0]) return false;
+    const maxLen = Math.max(ka.length, kb.length);
+    return maxLen <= 2 ? (ka === kb) : (editDistance(ka, kb) <= 1);
+  }
+  function snapToExpected(spokenText, expectedText) {
+    const expRaw = String(expectedText || "").match(/[A-Za-z0-9'-]+/g) || [];
+    const spkRaw = String(spokenText || "").match(/[A-Za-z0-9'-]+/g) || [];
+    if (!expRaw.length || !spkRaw.length) return spokenText;
+
+    const expWords = [];
+    expRaw.forEach(w => {
+      if (w.includes("-")) w.split("-").forEach(p => { if (p) expWords.push(p); });
+      else expWords.push(w);
+    });
+    const expLow = expWords.map(w => w.toLowerCase().replace(/[^a-z0-9]/g, ""));
+    const spkLow = spkRaw.map(w => w.toLowerCase().replace(/[^a-z0-9]/g, ""));
+
+    const out = [];
+    for (let i = 0; i < spkRaw.length; i++) {
+      // 1) 'benn watch' -> 'binge-watch' / 'bingewatch' 등 2단어가 1개 복합어에 대응할 때 보정
+      if (i + 1 < spkRaw.length) {
+        const pair = spkLow[i] + spkLow[i + 1];
+        const hitCompound = expRaw.find(ew => {
+          const el = ew.toLowerCase().replace(/[^a-z0-9]/g, "");
+          return el.length >= 6 && (el === pair || (soundsClose(pair, el) && editDistance(pair, el) <= 3));
+        });
+        if (hitCompound) { out.push(hitCompound); i++; continue; }
+      }
+      // 2) 'bingewatch' -> 'binge watch' 등 1단어가 2개 기대 단어에 대응할 때 보정
+      const cur = spkLow[i];
+      if (cur.length >= 6 && !expLow.includes(cur)) {
+        let splitHit = null;
+        for (let e = 0; e + 1 < expLow.length; e++) {
+          const ep = expLow[e] + expLow[e + 1];
+          if (ep.length >= 6 && (ep === cur || (soundsClose(cur, ep) && editDistance(cur, ep) <= 3))) {
+            splitHit = expWords[e] + " " + expWords[e + 1];
+            break;
+          }
+        }
+        if (splitHit) { out.push(splitHit); continue; }
+      }
+      // 3) 앞뒤 문맥 단어가 맞거나 발음 키가 매우 가까운 오인식 단어 자동 보정 (시제·문법 단어는 보존)
+      let replaced = spkRaw[i];
+      if (cur.length >= 3 && !KEEP_GRAMMAR.has(cur) && !expLow.includes(cur)) {
+        for (let e = 0; e < expLow.length; e++) {
+          if (expLow[e].length < 3 || !soundsClose(cur, expLow[e])) continue;
+          const prevOk = (i > 0 && e > 0 && wordsMatch(spkLow[i - 1], expLow[e - 1]));
+          const nextOk = (i + 1 < spkLow.length && e + 1 < expLow.length && wordsMatch(spkLow[i + 1], expLow[e + 1]));
+          const strongWord = (cur.length >= 5 && expLow[e].length >= 5 && editDistance(cur, expLow[e]) <= 2);
+          if (prevOk || nextOk || strongWord) { replaced = expWords[e]; break; }
+        }
+      }
+      out.push(replaced);
+    }
+    return out.join(" ");
+  }
+
   function alignTokens(exp, spk) {
     const n = exp.length, m = spk.length;
     const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
@@ -1121,7 +1131,8 @@
     return { matched: dp[n][m] };
   }
   function sentenceMatch(spokenText, expectedText) {
-    const exp = coreTokens(expectedText), spk = coreTokens(spokenText);
+    const snapped = snapToExpected(spokenText, expectedText);
+    const exp = coreTokens(expectedText), spk = coreTokens(snapped);
     if (!exp.length) return { score: 0, extra: spk.length, expLen: 0 };
     const r = alignTokens(exp, spk);
     return { score: r.matched / exp.length, extra: Math.max(0, spk.length - r.matched), expLen: exp.length };
@@ -1131,10 +1142,11 @@
     return q ? (q.targetSentence || "") : "";
   }
   function highlightKeywords(spokenText) {
-    const spk = coreTokens(spokenText);
+    const snapped = snapToExpected(spokenText, getExpectedText());
+    const spk = coreTokens(snapped);
     document.querySelectorAll("#key-tags-container .key-tag").forEach(tag => {
       const toks = coreTokens(tag.innerText);
-      const hit = toks.length > 0 && toks.every(t => spk.some(s => wordsMatch(t, s)));
+      const hit = toks.length > 0 && toks.every(t => spk.some(s => wordsMatch(t, s) || soundsClose(t, s)));
       tag.classList.toggle("hit", hit);
     });
   }
@@ -1182,7 +1194,7 @@
     const sm = expected ? sentenceMatch(text, expected) : null;
     const pct = sm ? Math.round(sm.score * 100) : null;
     statusEl.innerText = `✅ 인식: "${text}"` + (pct !== null ? ` · 일치도 ${pct}%` : "") +
-      (pct !== null && pct >= 90 ? " — 완벽해요! 아래 '발화 완료 확인'을 눌러 주세요." : " — 맞으면 '발화 완료 확인', 다시 하려면 🎙️를 누르세요.");
+      (pct !== null && pct >= 85 ? " — 완벽해요! 아래 '발화 완료 확인'을 눌러 주세요." : " — 맞으면 '발화 완료 확인', 다시 하려면 🎙️를 누르세요.");
   }
 
   function toggleSpeechRecognition() {
@@ -1248,7 +1260,8 @@
             interimText += res[0].transcript + " ";
           }
         }
-        const text = (finalText + interimText).trim();
+        const rawText = (finalText + interimText).trim();
+        const text = (finalText && !interimText) ? snapToExpected(rawText, expected) : rawText;
         ta.value = text;
         highlightKeywords(text);
         if (finalText && !interimText) renderRecognizedStatus(text);
@@ -1271,8 +1284,8 @@
         isRecognizing = false;
         micBtn.classList.remove("listening");
         react("idle");
-        const captured = ta.value.trim();
-        if (captured) renderRecognizedStatus(captured);
+        const captured = snapToExpected(ta.value.trim(), getExpectedText());
+        if (captured) { ta.value = captured; highlightKeywords(captured); renderRecognizedStatus(captured); }
         if (micRetryPending) { micRetryPending = false; setTimeout(startRecognition_, 250); }
       };
       recognition.start();
@@ -1382,7 +1395,7 @@
     STUDENT_LEVEL = res.level || "";
     STUDENT_GOALS = res.goals || "";
 
-    if (["boy", "girl", "neutral", "kid"].includes(CHAR_OVERRIDE)) STUDENT_KIND = CHAR_OVERRIDE;
+    if (["boy", "girl", "girl2", "neutral", "kid"].includes(CHAR_OVERRIDE)) STUDENT_KIND = CHAR_OVERRIDE;
     else if (isKidStudent(STUDENT_NAME)) STUDENT_KIND = "kid";
     else STUDENT_KIND = kindFromGender(res.gender);
 
@@ -1718,12 +1731,15 @@
       box.style.display = "block"; showNextButton(); return;
     }
 
-    const userText = document.getElementById("speech-input").value.trim();
-    if (!userText) { notify("영어로 말씀하시거나 입력해 주세요!"); return; }
+    const rawInput = document.getElementById("speech-input").value.trim();
+    if (!rawInput) { notify("영어로 말씀하시거나 입력해 주세요!"); return; }
     if (recognition && isRecognizing) { try { recognition.stop(); } catch (e) {} }
 
+    const userText = snapToExpected(rawInput, q.targetSentence || "");
+    document.getElementById("speech-input").value = userText;
+
     const sm = sentenceMatch(userText, q.targetSentence || "");
-    if (sm.expLen >= 2 && sm.score >= 0.9 && sm.extra <= Math.ceil(sm.expLen * 0.4)) {
+    if (sm.expLen >= 2 && sm.score >= 0.85 && sm.extra <= Math.ceil(sm.expLen * 0.5)) {
       recordOutcome(q, true); setMyExpression("happy");
       box.className = "box-correct";
       box.innerHTML = `✅ <strong>완벽해요!</strong> 거의 그대로 말했어요.<br><strong>모범 문장:</strong> "${esc(q.targetSentence)}" ${audioBtn(q.targetSentence)}`;
