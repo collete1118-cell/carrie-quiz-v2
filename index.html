@@ -1080,21 +1080,63 @@
     if (L >= 7 && editDistance(a, b) <= 2) return true;
     return false;
   }
-  function soundKey(w) {
-    const s = String(w || "").toLowerCase().replace(/[^a-z]/g, "");
+  const SHORT_FUNC = new Set(["i","a","an","in","on","at","to","of","is","am","be","do","so","or","by","as","it","he","we","me","my","no","up","go"]);
+
+  function stripInflection(w) {
+    const s = String(w || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (s.length >= 6 && s.endsWith("ing")) return s.slice(0, -3);
+    if (s.length >= 5 && s.endsWith("ed")) return s.slice(0, -2);
+    if (s.length >= 5 && s.endsWith("es")) return s.slice(0, -2);
+    if (s.length >= 4 && s.endsWith("s") && !s.endsWith("ss")) return s.slice(0, -1);
+    return s;
+  }
+
+  function looseKey(w) {
+    let s = String(w || "").toLowerCase().replace(/[^a-z]/g, "");
     if (!s) return "";
-    const head = s[0].replace(/[ckq]/, "k").replace(/[gj]/, "j").replace(/[sz]/, "s").replace(/v/, "f");
-    const rest = s.slice(1).replace(/ph/g, "f").replace(/gh/g, "").replace(/[ckq]/g, "k").replace(/[gj]/g, "j").replace(/v/g, "f").replace(/[aeiouyhw]/g, "").replace(/(.)\1+/g, "$1");
-    return head + rest;
+    s = s
+      .replace(/^kn/, "n").replace(/^wr/, "r").replace(/^wh/, "w")
+      .replace(/ache/g, "ak").replace(/ph/g, "f").replace(/gh/g, "")
+      .replace(/tch|ch|sh|dg|ge|gi|gy/g, "S")
+      .replace(/th/g, "T").replace(/ng/g, "N")
+      .replace(/[pbfv]/g, "P").replace(/[td]/g, "T")
+      .replace(/[ckgq]/g, "K").replace(/[szjx]/g, "S")
+      .replace(/[lr]/g, "L").replace(/[mn]/g, "N");
+    return (s[0] + s.slice(1).replace(/[aeiouyhw]/g, "")).replace(/(.)\1+/g, "$1");
   }
+
+  function strSim(a, b) {
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    return 1 - editDistance(a, b) / Math.max(a.length, b.length);
+  }
+
+  function phoneticSim(a, b) {
+    const ca = String(a || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const cb = String(b || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!ca || !cb) return 0;
+    if (ca === cb) return 1;
+
+    const sa = stripInflection(ca), sb = stripInflection(cb);
+    if (sa === sb && sa.length >= 3) return 0.96;
+
+    const rawBest = Math.max(strSim(ca, cb), strSim(sa, sb));
+    const ka = looseKey(ca), kb = looseKey(cb);
+    const ska = looseKey(sa), skb = looseKey(sb);
+    if (!ka || !kb) return rawBest;
+
+    const headOk = (ka[0] === kb[0]) || (/[aeiou]/.test(ca[0]) && /[aeiou]/.test(cb[0]));
+    const lenRatio = Math.min(ca.length, cb.length) / Math.max(ca.length, cb.length);
+    if (!headOk || lenRatio < 0.45) return rawBest;
+
+    const keyBest = Math.max(strSim(ka, kb), strSim(ska, skb));
+    return Math.max(rawBest, keyBest * 0.94);
+  }
+
   function soundsClose(a, b) {
-    if (!a || !b) return false;
-    if (wordsMatch(a, b)) return true;
-    const ka = soundKey(a), kb = soundKey(b);
-    if (!ka || !kb || ka[0] !== kb[0]) return false;
-    const maxLen = Math.max(ka.length, kb.length);
-    return maxLen <= 2 ? (ka === kb) : (editDistance(ka, kb) <= 1);
+    return wordsMatch(a, b) || phoneticSim(a, b) >= 0.74;
   }
+
   function snapToExpected(spokenText, expectedText) {
     const expRaw = String(expectedText || "").match(/[A-Za-z0-9'-]+/g) || [];
     const spkRaw = String(spokenText || "").match(/[A-Za-z0-9'-]+/g) || [];
@@ -1110,38 +1152,70 @@
 
     const out = [];
     for (let i = 0; i < spkRaw.length; i++) {
-      // 1) 'benn watch' -> 'binge-watch' / 'bingewatch' 등 2단어가 1개 복합어에 대응할 때 보정
-      if (i + 1 < spkRaw.length) {
-        const pair = spkLow[i] + spkLow[i + 1];
-        const hitCompound = expRaw.find(ew => {
-          const el = ew.toLowerCase().replace(/[^a-z0-9]/g, "");
-          return el.length >= 6 && (el === pair || (soundsClose(pair, el) && editDistance(pair, el) <= 3));
-        });
-        if (hitCompound) { out.push(hitCompound); i++; continue; }
-      }
-      // 2) 'bingewatch' -> 'binge watch' 등 1단어가 2개 기대 단어에 대응할 때 보정
       const cur = spkLow[i];
-      if (cur.length >= 6 && !expLow.includes(cur)) {
-        let splitHit = null;
-        for (let e = 0; e + 1 < expLow.length; e++) {
-          const ep = expLow[e] + expLow[e + 1];
-          if (ep.length >= 6 && (ep === cur || (soundsClose(cur, ep) && editDistance(cur, ep) <= 3))) {
-            splitHit = expWords[e] + " " + expWords[e + 1];
-            break;
+
+      // 1) 2단어 -> 1개 복합어 보정 ('been watched' -> 'binge-watch' 등)
+      // 짧은 기능어(I, a, in, is 등) 및 이미 맞는 단어 옆의 추가 단어는 절대 흡수하지 않음
+      if (i + 1 < spkRaw.length) {
+        const next = spkLow[i + 1];
+        if (cur.length >= 2 && next.length >= 2 && !SHORT_FUNC.has(cur) && !SHORT_FUNC.has(next)) {
+          const pair = cur + next;
+          let bestText = null, bestSc = 0;
+
+          expRaw.forEach(ew => {
+            const el = ew.toLowerCase().replace(/[^a-z0-9]/g, "");
+            if (el.length < 6) return;
+            const singleBest = Math.max(phoneticSim(cur, el), phoneticSim(next, el));
+            const sc = phoneticSim(pair, el);
+            // 합쳤을 때 단독 단어보다 확실히(+0.18 이상) 더 비슷해질 때만 병합
+            if (sc >= 0.76 && sc >= singleBest + 0.18 && sc > bestSc) {
+              bestSc = sc;
+              bestText = ew;
+            }
+          });
+
+          if (!bestText && !(expLow.includes(cur) && expLow.includes(next))) {
+            for (let e = 0; e + 1 < expLow.length; e++) {
+              if (expLow[e].length < 3 || expLow[e + 1].length < 3) continue;
+              const ep = expLow[e] + expLow[e + 1];
+              const singleBest = Math.max(phoneticSim(cur, ep), phoneticSim(next, ep));
+              const sc = phoneticSim(pair, ep);
+              if (sc >= 0.78 && sc >= singleBest + 0.18 && sc > bestSc) {
+                bestSc = sc;
+                bestText = expWords[e] + " " + expWords[e + 1];
+              }
+            }
           }
+
+          if (bestText) { out.push(bestText); i++; continue; }
         }
-        if (splitHit) { out.push(splitHit); continue; }
       }
-      // 3) 앞뒤 문맥 단어가 맞거나 발음 키가 매우 가까운 오인식 단어 자동 보정 (시제·문법 단어는 보존)
-      let replaced = spkRaw[i];
-      if (cur.length >= 3 && !KEEP_GRAMMAR.has(cur) && !expLow.includes(cur)) {
-        for (let e = 0; e < expLow.length; e++) {
-          if (expLow[e].length < 3 || !soundsClose(cur, expLow[e])) continue;
-          const prevOk = (i > 0 && e > 0 && wordsMatch(spkLow[i - 1], expLow[e - 1]));
-          const nextOk = (i + 1 < spkLow.length && e + 1 < expLow.length && wordsMatch(spkLow[i + 1], expLow[e + 1]));
-          const strongWord = (cur.length >= 5 && expLow[e].length >= 5 && editDistance(cur, expLow[e]) <= 2);
-          if (prevOk || nextOk || strongWord) { replaced = expWords[e]; break; }
+
+      // 2) 1단어 -> 2단어 분리 보정 ('bingewatch' -> 'binge watch')
+      if (cur.length >= 6 && !expLow.includes(cur)) {
+        let bestSplit = null, bestSc = 0;
+        for (let e = 0; e + 1 < expLow.length; e++) {
+          if (expLow[e].length < 3 || expLow[e + 1].length < 3) continue;
+          const ep = expLow[e] + expLow[e + 1];
+          const sc = phoneticSim(cur, ep);
+          if (sc >= 0.78 && sc > bestSc) { bestSc = sc; bestSplit = expWords[e] + " " + expWords[e + 1]; }
         }
+        if (bestSplit) { out.push(bestSplit); continue; }
+      }
+
+      // 3) 개별 단어 발음 보정 (문법·기능어 및 학생이 추가한 표현은 그대로 보존)
+      let replaced = spkRaw[i];
+      if (cur.length >= 3 && !KEEP_GRAMMAR.has(cur) && !SHORT_FUNC.has(cur) && !expLow.includes(cur)) {
+        let bestWord = null, bestSc = 0;
+        for (let e = 0; e < expLow.length; e++) {
+          if (expLow[e].length < 3) continue;
+          const sc = phoneticSim(cur, expLow[e]);
+          const prevOk = (i > 0 && e > 0 && phoneticSim(spkLow[i - 1], expLow[e - 1]) >= 0.72);
+          const nextOk = (i + 1 < spkLow.length && e + 1 < expLow.length && phoneticSim(spkLow[i + 1], expLow[e + 1]) >= 0.72);
+          const need = (prevOk && nextOk) ? 0.65 : ((prevOk || nextOk) ? 0.72 : 0.80);
+          if (sc >= need && sc > bestSc) { bestSc = sc; bestWord = expWords[e]; }
+        }
+        if (bestWord) replaced = bestWord;
       }
       out.push(replaced);
     }
@@ -1152,10 +1226,11 @@
     const n = exp.length, m = spk.length;
     const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
     for (let i = 1; i <= n; i++) {
-      for (let j = 1; j <= m; j++) dp[i][j] = wordsMatch(exp[i - 1], spk[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+      for (let j = 1; j <= m; j++) dp[i][j] = soundsClose(exp[i - 1], spk[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
     }
     return { matched: dp[n][m] };
   }
+
   function sentenceMatch(spokenText, expectedText) {
     const snapped = snapToExpected(spokenText, expectedText);
     const exp = coreTokens(expectedText), spk = coreTokens(snapped);
@@ -1260,7 +1335,7 @@
       recognition = new SpeechRec();
       recognition.lang = "en-US";
       recognition.interimResults = true;
-      recognition.maxAlternatives = 5;
+      recognition.maxAlternatives = 10;
       recognition.continuous = !isIOS;
       try {
         const GL = window.SpeechGrammarList || window.webkitSpeechGrammarList;
