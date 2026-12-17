@@ -805,12 +805,13 @@
     let me = sceneMeMood, coach = sceneCoachMood, text = "";
     if (kind === "right") {
       if (combo >= 3) {
-        me = pick(["laugh", "wow", "wink"]); coach = pick(["wow", "laugh", "wink"]);
+        me = pick(["laugh", "wink"]); coach = pick(["laugh", "wink", "happy"]);
         text = `COMBO x${combo}! 🔥`;
       } else {
-        me = pick(["happy", "wink", "laugh", "wow"]); coach = pick(["happy", "wink", "laugh", "wow"]);
+        me = pick(["happy", "wink", "laugh"]); coach = pick(["happy", "wink", "laugh"]);
         text = pick(["Nice! 👍", "Perfect! ✨", "좋아요! 🎉", "Yes! 🔥"]);
       }
+    }
     } else if (kind === "wrong") {
       if (missStreak >= 2) {
         me = "cry";
@@ -1309,9 +1310,12 @@
         clearTimeout(micSilenceTimer); clearTimeout(micMaxTimer);
         isRecognizing = false;
         micBtn.classList.remove("listening");
-        react("idle");
-        const captured = snapToExpected(ta.value.trim(), getExpectedText());
-        if (captured) { ta.value = captured; highlightKeywords(captured); renderRecognizedStatus(captured); }
+        const isDone = busy || document.getElementById("btn-next").style.display === "block";
+        if (!isDone) {
+          react("idle");
+          const captured = snapToExpected(ta.value.trim(), getExpectedText());
+          if (captured) { ta.value = captured; highlightKeywords(captured); renderRecognizedStatus(captured); }
+        }
         if (micRetryPending) { micRetryPending = false; setTimeout(startRecognition_, 250); }
       };
       recognition.start();
@@ -1759,7 +1763,7 @@
 
     const rawInput = document.getElementById("speech-input").value.trim();
     if (!rawInput) { notify("영어로 말씀하시거나 입력해 주세요!"); return; }
-    if (recognition && isRecognizing) { try { recognition.stop(); } catch (e) {} }
+    if (recognition && isRecognizing) { micRetryPending = false; try { recognition.stop(); } catch (e) {} }
 
     const userText = snapToExpected(rawInput, q.targetSentence || "");
     document.getElementById("speech-input").value = userText;
