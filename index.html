@@ -237,7 +237,8 @@
   body.kid-theme .me-wrap.question-mode .me-card { background: #ecfdf5; border-color: #6ee7b7; }
   body.kid-theme.photo-mode .me-wrap.question-mode .me-bubble { background: #d1fae5; border-color: #34d399; }
   body.kid-theme.photo-mode .me-wrap.question-mode .me-bubble::after { border-left-color: #34d399; }
-  body.kid-theme .me-char .char-box, body.kid-theme #res-me { background: linear-gradient(180deg, #bae6fd 0%, #fef9c3 100%); border: 2px solid #7dd3fc; border-radius: 18px; }
+ body.kid-theme .me-char .char-box, body.kid-theme #res-me { background: transparent; border: none; border-radius: 16px; align-items: flex-start; }
+  body.kid-theme .me-char .char-box img, body.kid-theme #res-me img { width: 124%; height: 124%; flex-shrink: 0; object-fit: cover; object-position: 50% 8%; margin-top: -3%; }
   body.kid-theme .slot { border-color: #38bdf8; border-radius: 16px; }
   body.kid-theme .chip { border-color: #93c5fd; border-bottom-color: #38bdf8; border-radius: 12px; }
   body.kid-theme .slot-chip { background: #0ea5e9; border-color: #0284c7; border-bottom-color: #0369a1; border-radius: 12px; }
@@ -894,6 +895,13 @@
     return "";
   }
 
+  let bestKidVoice = null;
+
+  function isHighQualityVoice(v) {
+    const n = String((v && v.name) || "");
+    return /(natural|neural|online|premium|enhanced|siri)/i.test(n) || /^Google /i.test(n) || v.localService === false;
+  }
+
   function scoreVoiceForGender(v, want) {
     const n = String(v.name || ""), l = String(v.lang || "").replace("_", "-");
     if (!/^en([-_]|$)/i.test(l) || ROBOT_VOICE_RE.test(n)) return -2000;
@@ -901,14 +909,21 @@
     let s = 0;
     if (g === want) s += 300;
     else if (g && g !== want) s -= 600;
-    if (/natural|neural|online/i.test(n)) s += 90;
-    if (/premium|enhanced|siri/i.test(n)) s += 80;
-    if (/Google UK English (Male|Female)/i.test(n)) s += 65;
-    if (/\b(Ava|Zoe|Allison|Nicky|Samantha|Serena|Karen|Moira|Tessa|Aaron|Alex|Daniel|Evan|Nathan|Arthur|Oliver|Tom)\b/i.test(n)) s += 50;
-    if (/^Google US English$/i.test(n)) s += 40;
-    if (v.localService === false) s += 10;
-    if (/^en-US$/i.test(l)) s += 18;
-    else if (/^en-(GB|AU|CA)$/i.test(l)) s += 12;
+
+    // 고음질(클라우드·Natural·Enhanced) 음성이 구식 로컬 음성보다 무조건 우선
+    if (/natural|neural|online/i.test(n)) s += 130;
+    if (/premium|enhanced|siri/i.test(n)) s += 115;
+    if (/Google UK English (Male|Female)/i.test(n)) s += 100;
+    if (/^Google US English$/i.test(n)) s += 95;
+    if (v.localService === false) s += 25;
+
+    // 이름 보너스 (향상된 음질이 아닌 기본 로컬 음성은 낮게 평가해 기계음 방지)
+    if (/\b(Ava|Zoe|Allison|Nicky|Samantha|Serena|Karen|Moira|Tessa|Aaron|Alex|Daniel|Evan|Nathan|Arthur|Oliver|Tom)\b/i.test(n)) {
+      s += /premium|enhanced|siri|natural|neural/i.test(n) ? 45 : 20;
+    }
+
+    if (/^en-US$/i.test(l)) s += 14;
+    else if (/^en-(GB|AU|CA)$/i.test(l)) s += 10;
     else s += 4;
     return s;
   }
@@ -922,11 +937,19 @@
       .filter(x => x.sc > -500)
       .sort((a, b) => b.sc - a.sc)
       .map(x => x.v);
+
     const females = ranked("female");
     const males = ranked("male");
+
     bestFemaleVoice = females[0] || null;
-    bestFemaleVoice2 = females.find(v => !bestFemaleVoice || v.name !== bestFemaleVoice.name) || bestFemaleVoice;
+    // 여학생(girl2)은 고음질 여성 음성이 2개 이상일 때만 다른 성우 사용 (기계음 절대 선택 안 함)
+    const hqFemales = females.filter(isHighQualityVoice);
+    bestFemaleVoice2 = hqFemales.find(v => !bestFemaleVoice || v.name !== bestFemaleVoice.name) || bestFemaleVoice;
+
     bestMaleVoice = males[0] || null;
+    // 케빈/건희용: 고음질 남성 중 비교적 젊고 가벼운 톤 우선
+    const hqMales = males.filter(isHighQualityVoice);
+    bestKidVoice = hqMales.find(v => /\b(Evan|Nathan|Aaron|Liam|Ryan|Andrew|Guy|Oliver)\b/i.test(v.name)) || bestMaleVoice;
   }
   if ('speechSynthesis' in window) {
     window.speechSynthesis.onvoiceschanged = initVoices;
@@ -961,16 +984,19 @@
           const isFemaleStudent = (kind === "girl2" || (role === "me" && kind === "girl"));
 
           let chosenVoice, pitch = 1.0, rate = 0.94;
-          if (wantMale) {
+          if (isKid) {
+            chosenVoice = bestKidVoice || bestMaleVoice || bestFemaleVoice;
+            pitch = 1.07; // 왜곡 없이 자연스럽게 밝은 청소년 톤
+            rate = 1.01;
+          } else if (wantMale) {
             chosenVoice = bestMaleVoice || bestFemaleVoice;
-            if (isKid) { pitch = 1.16; rate = 0.98; } // 케빈/건희: 밝고 젊은 청소년 톤
           } else if (isFemaleStudent) {
             chosenVoice = bestFemaleVoice2 || bestFemaleVoice || bestMaleVoice;
             if (chosenVoice && bestFemaleVoice && chosenVoice.name === bestFemaleVoice.name) {
-              pitch = 1.08; rate = 0.96; // 기기에 여성 음성이 1개뿐일 때 Carrie와 톤 분리
+              pitch = 1.05; rate = 0.97; // 고음질 여성 음성이 1개뿐인 기기에서 자연스럽게 톤만 구분
             }
           } else {
-            chosenVoice = bestFemaleVoice || bestMaleVoice; // Carrie(코치) 고정
+            chosenVoice = bestFemaleVoice || bestMaleVoice;
           }
 
           const chunks = (clean.match(/[^.!?;]+[.!?;]*/g) || [clean]).map(s => s.trim()).filter(Boolean);
