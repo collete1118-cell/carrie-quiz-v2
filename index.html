@@ -1210,8 +1210,19 @@
     }
   }
 
-  let recognition = null, isRecognizing = false;
+  let recognition = null, isRecognizing = false, micManualEdited = false;
   let micSilenceTimer = null, micMaxTimer = null, micRetried = false, micRetryPending = false;
+
+  function abortRecognition_() {
+    clearTimeout(micSilenceTimer); clearTimeout(micMaxTimer);
+    micRetryPending = false;
+    isRecognizing = false;
+    const micBtn = document.getElementById("btn-mic");
+    if (micBtn) micBtn.classList.remove("listening");
+    if (recognition) {
+      try { recognition.abort(); } catch (e) { try { recognition.stop(); } catch (e2) {} }
+    }
+  }
 
   function renderRecognizedStatus(text) {
     const statusEl = document.getElementById("mic-status");
@@ -1234,7 +1245,7 @@
     }
     if (isRecognizing && recognition) { micRetryPending = false; try { recognition.stop(); } catch (e) {} return; }
     try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
-    micRetried = false; micRetryPending = false;
+    micRetried = false; micRetryPending = false; micManualEdited = false;
     startRecognition_();
   }
 
@@ -1262,6 +1273,7 @@
       } catch (ge) {}
 
       recognition.onstart = () => {
+        if (micManualEdited) { abortRecognition_(); return; }
         isRecognizing = true;
         micBtn.classList.add("listening");
         if (!micRetried) { ta.value = ""; highlightKeywords(""); }
@@ -1271,6 +1283,7 @@
         micMaxTimer = setTimeout(() => { try { recognition.stop(); } catch (e) {} }, 25000);
       };
       recognition.onresult = (event) => {
+        if (micManualEdited || !isRecognizing) return;
         const expected = getExpectedText();
         let finalText = "", interimText = "";
         for (let i = 0; i < event.results.length; i++) {
@@ -1295,6 +1308,7 @@
         stopSoon(isIOS ? 1500 : 2200);
       };
       recognition.onerror = async (e) => {
+        if (micManualEdited) return;
         const code = e && e.error;
         if (code === "no-speech" && !micRetried && !ta.value.trim()) {
           micRetried = true; micRetryPending = true;
@@ -1310,18 +1324,28 @@
         isRecognizing = false;
         micBtn.classList.remove("listening");
         const isDone = busy || document.getElementById("btn-next").style.display === "block";
-        if (!isDone) {
+        if (!isDone && !micManualEdited) {
           react("idle");
           const captured = snapToExpected(ta.value.trim(), getExpectedText());
           if (captured) { ta.value = captured; highlightKeywords(captured); renderRecognizedStatus(captured); }
         }
-        if (micRetryPending) { micRetryPending = false; setTimeout(startRecognition_, 250); }
+        if (micRetryPending && !micManualEdited) { micRetryPending = false; setTimeout(startRecognition_, 250); }
       };
       recognition.start();
     } catch (e) {
       statusEl.innerText = "ℹ️ 키보드 마이크나 '전체 단어 드래그' 버튼을 이용해 주세요.";
     }
   }
+
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (!t || t.id !== "speech-input") return;
+    micManualEdited = true;
+    if (isRecognizing) abortRecognition_();
+    highlightKeywords(t.value);
+    const statusEl = document.getElementById("mic-status");
+    if (statusEl) statusEl.innerText = "✏️ 직접 수정됨 — 입력한 문장으로 채점돼요. 아래 '발화 완료 확인'을 눌러 주세요.";
+  });
 
   document.addEventListener("click", (e) => {
     const t = e.target;
@@ -1762,9 +1786,9 @@
 
     const rawInput = document.getElementById("speech-input").value.trim();
     if (!rawInput) { notify("영어로 말씀하시거나 입력해 주세요!"); return; }
-    if (recognition && isRecognizing) { micRetryPending = false; try { recognition.stop(); } catch (e) {} }
+    if (isRecognizing) abortRecognition_();
 
-    const userText = snapToExpected(rawInput, q.targetSentence || "");
+    const userText = micManualEdited ? rawInput : snapToExpected(rawInput, q.targetSentence || "");
     document.getElementById("speech-input").value = userText;
 
     const sm = sentenceMatch(userText, q.targetSentence || "");
