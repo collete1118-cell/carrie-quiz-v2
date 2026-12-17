@@ -805,7 +805,7 @@
     let me = sceneMeMood, coach = sceneCoachMood, text = "";
     if (kind === "right") {
       if (combo >= 3) {
-        me = pick(["cheer", "shout", "wow"]); coach = pick(["wow", "cheer", "shout"]);
+        me = pick(["laugh", "wow", "wink"]); coach = pick(["wow", "laugh", "wink"]);
         text = `COMBO x${combo}! 🔥`;
       } else {
         me = pick(["happy", "wink", "laugh", "wow"]); coach = pick(["happy", "wink", "laugh", "wow"]);
@@ -814,14 +814,14 @@
     } else if (kind === "wrong") {
       if (missStreak >= 2) {
         me = "cry";
-        coach = pick(["angry", "cry", "sad"]);
+        coach = pick(["sad", "think"]);
         text = "괜찮아요, 다시 가보자 🌱";
       } else {
-        me = pick(["sad", "think", "cry"]); coach = pick(["think", "sad"]);
+        me = pick(["sad", "think"]); coach = pick(["think", "sad"]);
         text = pick(["Oops! 다시 해보자 💪", "아깝다! 😅", "Almost!"]);
       }
     } else if (kind === "listen") {
-      me = "shout"; coach = "think"; text = "🎙️ ...";
+      me = "talk"; coach = "idle"; text = "🎙️ ...";
     }
     coachBase = coach;
     if (kind === "right" || kind === "wrong") playFx(kind);
