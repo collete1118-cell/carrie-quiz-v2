@@ -100,6 +100,7 @@
           if (ios) {
             // 아이폰·아이패드: 확인된 고음질 음성만 지정, 숨겨져 있으면 null로 두어 시스템 설정 음성(Ava 프리미엄) 사용
             pitch = 1.0;
+            rate = 1.0;
             if (wantMale) {
               chosenVoice = hqMales[0] || null;
             } else {
