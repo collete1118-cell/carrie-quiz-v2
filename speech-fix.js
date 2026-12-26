@@ -1,5 +1,7 @@
-/* 말하기 1·2·3단계(오답 시 즉시 다음 문제→오답 라운드) + 캐리(Samantha 고정) / 학생 성별·1·2·3단계별 자연 음성 + 아이패드 마이크 안정화
-   index.html의 </body> 바로 위에서 불러옵니다. */
+/* 말하기 1·2·3단계 맞춤 복습 로직
+   - 본 라운드: 1단계 오답→바로 다음(리뷰 1단계) / 2단계 오답→3단계까지 훈련 후 다음(리뷰 2단계) / 3단계 오답→다음(리뷰 3단계)
+   - 리뷰 라운드: 틀린 단계부터 시작, 틀리면 통과할 때까지 같은 단계 무한 반복 훈련 후 다음 문제
+   - 고음질 자연 음성(Compact 차단) + 아이패드 마이크 안정화 */
 (function () {
   const SILENCE_MS = 6000, MAX_MS = 60000, BTN = "발화 완료 확인";
   const el = (id) => document.getElementById(id);
@@ -14,8 +16,7 @@
   css.textContent = ".tool-row .mini-btn:nth-child(2){display:none}";
   document.head.appendChild(css);
 
-  /* ---------- 음성 합성: 원래 잘 나오던 방식 복구 + 캐리(Samantha) / 학생 성별·단계별 분리 ---------- */
-  // 실제 로봇/장난감 음성만 이름으로 차단 (voiceURI의 compact는 Siri 음성까지 막으므로 차단하지 않음)
+  /* ---------- 음성 합성: 고음질 자연 음성 최우선 (Compact 기계음 차단) ---------- */
   const FIX_ROBOT_RE =
     /\b(Reed|Eddy|Flo|Grandma|Grandpa|Rocko|Sandy|Shelley|Fred|Albert|Ralph|Junior|Kathy|Bahh|Bells|Boing|Bubbles|Cellos|Bad News|Good News|Deranged|Hysterical|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|eSpeak)\b/i;
 
@@ -26,6 +27,23 @@
     if (/\bfemale\b|en-(us|gb)-x-(sfg|tpf|gba)|voice\s*(1|3)\b|\b(ava|zoe|joelle|allison|nicky|samantha|serena|stephanie|karen|moira|tessa|kate|martha|catherine|matilda|victoria|aria|jenny|emma|michelle|sonia|libby|zira|hazel|susan|joanna|kendra|kimberly|salli|ivy|amy|olivia|nova)\b/i.test(n)) return "female";
     if (/\bmale\b|en-(us|gb)-x-(iom|iol|tpd|gbd|rjs)|voice\s*(2|4)\b|\b(aaron|alex|daniel|evan|nathan|arthur|oliver|tom|lee|malcolm|jamie|rishi|gordon|david|mark|guy|andrew|brian|christopher|eric|steffan|ryan|george|james|matthew|liam|noah|roger|davis)\b/i.test(n)) return "male";
     return "";
+  }
+
+  function isCompactVoice(v) {
+    const meta = `${(v && v.name) || ""} ${(v && v.voiceURI) || ""}`;
+    if (/siri/i.test(meta)) return false;
+    return /compact|eloquence/i.test(meta);
+  }
+
+  function isHqVoiceFix(v) {
+    if (!v || isCompactVoice(v)) return false;
+    const n = String(v.name || "");
+    const meta = `${n} ${v.voiceURI || ""}`;
+    return (
+      /(premium|enhanced|natural|neural|online|siri|프리미엄|고품질|향상)/i.test(meta) ||
+      /^Google /i.test(n) ||
+      v.localService === false
+    );
   }
 
   function baseVoiceName(v) {
@@ -43,18 +61,20 @@
     if (g === want) s += 300;
     else if (g && g !== want) s -= 600;
 
-    // 고음질(프리미엄/향상된 음질/Siri/Natural/Google) 최우선
-    if (/premium|enhanced|프리미엄|고품질/i.test(meta)) s += 220;
-    if (/natural|neural|online/i.test(meta)) s += 200;
-    if (/siri/i.test(meta)) s += 170;
-    if (/Google UK English (Male|Female)/i.test(n)) s += 150;
-    if (/^Google US English$/i.test(n)) s += 145;
-    if (v.localService === false) s += 30;
-    // super-compact는 차단이 아니라 감점만 해서 프리미엄이 있으면 프리미엄이 무조건 이기게 처리
-    if (/super-compact/i.test(meta)) s -= 45;
+    if (isCompactVoice(v)) {
+      s -= 350;
+    } else {
+      if (/premium|프리미엄/i.test(meta)) s += 260;
+      if (/enhanced|고품질|향상/i.test(meta)) s += 240;
+      if (/natural|neural|online/i.test(meta)) s += 230;
+      if (/siri/i.test(meta)) s += 210;
+      if (/Google UK English (Male|Female)/i.test(n)) s += 190;
+      if (/^Google US English$/i.test(n)) s += 185;
+      if (v.localService === false) s += 40;
+    }
 
     if (/\b(Samantha|Ava|Zoe|Joelle|Allison|Nicky|Serena|Karen|Moira|Tessa|Martha|Kate|Daniel|Aaron|Alex|Evan|Nathan|Arthur|Oliver|Tom|Gordon|Rishi)\b/i.test(n)) {
-      s += 45;
+      s += isHqVoiceFix(v) ? 50 : 15;
     }
 
     if (/^en-US$/i.test(l)) s += 14;
@@ -66,7 +86,7 @@
   function getUniqueRankedVoices(voices, want) {
     const sorted = voices
       .map(v => ({ v, sc: scoreVoiceFix(v, want) }))
-      .filter(x => x.sc > 0)
+      .filter(x => x.sc > -1000)
       .sort((a, b) => b.sc - a.sc)
       .map(x => x.v);
 
@@ -88,7 +108,6 @@
     return 0;
   }
 
-  // 음성 목록 미리 깨워두기
   if ("speechSynthesis" in window) {
     try { window.speechSynthesis.getVoices(); } catch (e) {}
   }
@@ -125,10 +144,12 @@
 
           const females = getUniqueRankedVoices(voices, "female");
           const males = getUniqueRankedVoices(voices, "male");
+          const hqFemales = females.filter(isHqVoiceFix);
+          const hqMales = males.filter(isHqVoiceFix);
 
           const carrieVoice =
-            females.find(v => /\bsamantha\b/i.test(v.name)) ||
-            females.find(v => /^en-US$/i.test(String(v.lang || "").replace("_", "-"))) ||
+            hqFemales.find(v => /\bsamantha\b/i.test(v.name)) ||
+            hqFemales[0] ||
             females[0] ||
             null;
 
@@ -137,22 +158,20 @@
           let rate = ios ? 1.0 : 0.94;
 
           if (role === "coach") {
-            // 캐리: 항상 Samantha (고음질 우선)
             chosenVoice = carrieVoice;
           } else if (isMaleStudent) {
-            // 남학생: 1·2·3단계마다 다른 남성 목소리
-            const malePool = males.slice(0, 3);
+            const malePool = (hqMales.length ? hqMales : males).slice(0, 3);
             chosenVoice = malePool.length ? malePool[stepIdx % malePool.length] : null;
           } else {
-            // 여학생: 캐리(Samantha)를 제외한 여성 목소리 중에서 1·2·3단계마다 다르게
-            const otherFemales = females.filter(v => !/\bsamantha\b/i.test(v.name) && (!carrieVoice || v.name !== carrieVoice.name));
-            const femalePool = otherFemales.length ? otherFemales.slice(0, 3) : females.slice(0, 3);
+            const otherHqFemales = hqFemales.filter(v => !carrieVoice || v.name !== carrieVoice.name);
+            const otherAnyFemales = females.filter(v => !isCompactVoice(v) && (!carrieVoice || v.name !== carrieVoice.name));
+            const femalePool = (otherHqFemales.length ? otherHqFemales : otherAnyFemales).slice(0, 3);
             chosenVoice = femalePool.length ? femalePool[stepIdx % femalePool.length] : carrieVoice;
           }
 
           if (VDEBUG) {
             const st = el("mic-status");
-            if (st) st.innerText = `[음성확인] role=${role} step=${stepIdx + 1} voice=${chosenVoice ? chosenVoice.name : "default"} (여:${females.slice(0,3).map(v=>v.name).join(",")} / 남:${males.slice(0,3).map(v=>v.name).join(",")})`;
+            if (st) st.innerText = `[음성확인] ${role}(${stepIdx + 1}단계): ${chosenVoice ? chosenVoice.name : "default"} | HQ여:${hqFemales.slice(0,3).map(v=>v.name).join(",") || "없음"} | HQ남:${hqMales.slice(0,3).map(v=>v.name).join(",") || "없음"}`;
           }
 
           const chunks = (clean.match(/[^.!?;]+[.!?;]*/g) || [clean]).map(s => s.trim()).filter(Boolean);
@@ -277,16 +296,44 @@
     }
   };
 
-  /* ---------- 1·2·3단계 (+ 상단 Step 배지 동기화) ---------- */
+  /* ---------- 1·2·3단계 렌더링 & 재도전 ---------- */
+  function renderStep1(q) {
+    endSession(false);
+    const isQ = q.type === "question_build";
+    const bag = (a) => normalizeText(a.join(" ")).split(" ").sort().join(" ");
+    const whole = bag([q.targetSentence]);
+    const chunks = [q.chunks, q.fallbackChunks].find(c => c && c.length && bag(c) === whole)
+      || q.targetSentence.split(/\s+/);
+    renderDragBoard(chunks, isQ);
+    el("result-box").style.display = "none";
+    el("btn-check").style.display = "block";
+    el("btn-check").disabled = false;
+    el("btn-check").innerText = "정답 확인";
+    el("btn-next").style.display = "none";
+    react("idle");
+    el("my-instruction").innerText = "1단계: " + formatInstruction(q, isQ) + " (단어를 배열해 문장 만들기)";
+    const tagEl = el("tag");
+    if (tagEl && isReviewRound) {
+      tagEl.innerText = "🔥 오답 복습 · 1단계";
+      tagEl.className = "tag tag-review";
+    }
+    hideSkip();
+  }
+
   function speakStep(step) {
     const q = activeList[currentIdx], isQ = q.type === "question_build";
     endSession(false);
     currentStageMode = "step" + step;
 
     const tagEl = el("tag");
-    if (tagEl && !isReviewRound) {
-      tagEl.innerText = step === 2 ? "Step 2 · 말하기" : "Step 3 · 자립 발화";
-      tagEl.className = "tag " + (step === 2 ? "tag-step2" : "tag-step3");
+    if (tagEl) {
+      if (isReviewRound) {
+        tagEl.innerText = `🔥 오답 복습 · ${step}단계`;
+        tagEl.className = "tag tag-review";
+      } else {
+        tagEl.innerText = step === 2 ? "Step 2 · 말하기" : "Step 3 · 자립 발화";
+        tagEl.className = "tag " + (step === 2 ? "tag-step2" : "tag-step3");
+      }
     }
 
     el("chunk-area").style.display = "none";
@@ -311,26 +358,79 @@
   }
   window.goStep = speakStep;
 
-  function showResult(passed, html, step) {
-    const box = el("result-box");
-    box.className = passed ? "box-correct" : "box-wrong";
-    if (passed && step < 3) {
-      html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="goStep(${step + 1})">${step + 1}단계로 가기 →</button>`;
-      box.innerHTML = html;
-      box.style.display = "block";
-      el("btn-check").style.display = "none";
-      hideSkip();
-    } else {
-      box.innerHTML = html;
-      box.style.display = "block";
-      showNextButton();
-    }
-  }
+  window.retryStep = function (step) {
+    const q = activeList[currentIdx];
+    if (!q) return;
+    if (step === 1) renderStep1(q);
+    else speakStep(step);
+  };
 
   function finish(q, passed, html, step) {
-    if (!passed || step === 3) recordOutcome(q, passed);
     setMyExpression(passed ? "happy" : "thinking");
-    showResult(passed, html, step);
+    const box = el("result-box");
+    box.className = passed ? "box-correct" : "box-wrong";
+
+    if (isReviewRound) {
+      // 리뷰 라운드: 틀리면 통과할 때까지 같은 단계 무한 반복
+      if (!passed) {
+        html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="retryStep(${step})">🔄 ${step}단계 다시 도전하기</button>`;
+        box.innerHTML = html;
+        box.style.display = "block";
+        el("btn-check").style.display = "none";
+        hideSkip();
+      } else if (step < 3) {
+        html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="goStep(${step + 1})">${step + 1}단계로 가기 →</button>`;
+        box.innerHTML = html;
+        box.style.display = "block";
+        el("btn-check").style.display = "none";
+        hideSkip();
+      } else {
+        box.innerHTML = html;
+        box.style.display = "block";
+        showNextButton();
+      }
+      try { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+      return;
+    }
+
+    // 본 라운드
+    if (!passed) {
+      if (!q._retryFromStep || step < q._retryFromStep) {
+        q._retryFromStep = step;
+        if (typeof baseQuestions !== "undefined" && baseQuestions[q._idx]) {
+          baseQuestions[q._idx]._retryFromStep = step;
+        }
+      }
+      recordOutcome(q, false);
+
+      if (step === 2) {
+        // 2단계 오답: 리뷰(2단계 시작) 예약 + 3단계까지는 일단 훈련 후 다음 문제
+        html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="goStep(3)">🔥 3단계까지 연습해 보기 →</button>`;
+        box.innerHTML = html;
+        box.style.display = "block";
+        el("btn-check").style.display = "none";
+        hideSkip();
+      } else {
+        // 1단계 오답 또는 3단계 오답: 바로 다음 문제 (리뷰에서 해당 단계부터 시작)
+        box.innerHTML = html;
+        box.style.display = "block";
+        showNextButton();
+      }
+    } else {
+      if (step < 3) {
+        html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="goStep(${step + 1})">${step + 1}단계로 가기 →</button>`;
+        box.innerHTML = html;
+        box.style.display = "block";
+        el("btn-check").style.display = "none";
+        hideSkip();
+      } else {
+        recordOutcome(q, true);
+        box.innerHTML = html;
+        box.style.display = "block";
+        showNextButton();
+      }
+    }
+    try { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
   }
 
   const originalRecord = recordOutcome;
@@ -344,16 +444,19 @@
   loadQuestion = function () {
     endSession(false);
     const q = activeList[currentIdx];
-    q._failed = false;
+    if (!isReviewRound) {
+      q._failed = false;
+      q._retryFromStep = null;
+    }
     originalLoad();
     if (!isSpeaking(q)) return;
-    const bag = (a) => normalizeText(a.join(" ")).split(" ").sort().join(" ");
-    const whole = bag([q.targetSentence]);
-    const chunks = [q.chunks, q.fallbackChunks].find(c => c && c.length && bag(c) === whole)
-      || q.targetSentence.split(/\s+/);
-    renderDragBoard(chunks, q.type === "question_build");
-    el("my-instruction").innerText = "1단계: " + formatInstruction(q, q.type === "question_build") + " (단어를 배열해 문장 만들기)";
-    hideSkip();
+    const savedStep = q._retryFromStep || (typeof baseQuestions !== "undefined" && baseQuestions[q._idx] && baseQuestions[q._idx]._retryFromStep) || 1;
+    const startStep = isReviewRound ? savedStep : 1;
+    if (startStep === 2 || startStep === 3) {
+      speakStep(startStep);
+    } else {
+      renderStep1(q);
+    }
   };
 
   const originalCheck = checkAnswer;
@@ -369,9 +472,12 @@
       const chips = [...document.querySelectorAll("#slot .slot-chip")];
       if (!chips.length) { notify("단어를 탭해서 문장을 완성해 주세요!"); return; }
       const ok = normalizeText(chips.map(c => c.innerText).join(" ")) === normalizeText(target);
+      const failNote = isReviewRound
+        ? "통과할 때까지 1단계를 다시 도전해요!"
+        : "마지막 오답 복습에서 1단계부터 다시 나와요";
       const msg = ok
         ? `✅ <strong>1단계 완성!</strong><br>${model(target)}<br>${esc(q.explanation || "")}`
-        : `❌ <strong>어순을 다시 확인해 보세요.</strong> (오답 라운드에서 다시 나와요)<br><strong>정답:</strong> ${model(target)}<br>${esc(q.explanation || "")}`;
+        : `❌ <strong>어순을 다시 확인해 보세요.</strong> (${failNote})<br><strong>정답:</strong> ${model(target)}<br>${esc(q.explanation || "")}`;
       finish(q, ok, msg, 1);
       return;
     }
@@ -399,7 +505,12 @@
       if (activeList[currentIdx] !== q) return;
       const ok = Boolean(res && res.passed);
       const note = res && res.fallback ? "<br><em>(AI 채점이 일시적으로 불가해 임시 채점했어요)</em>" : "";
-      const head = ok ? "✅ <strong>좋아요!</strong>" : "❌ <strong>AI Coach 피드백</strong> (오답 라운드에서 다시 나와요)";
+      const failNote = isReviewRound
+        ? `통과할 때까지 ${step}단계를 다시 도전해요!`
+        : (step === 2
+          ? "마지막 복습에서 2단계부터 다시 나와요 · 우선 3단계까지 연습해 봐요"
+          : "마지막 복습에서 3단계부터 다시 나와요");
+      const head = ok ? "✅ <strong>좋아요!</strong>" : `❌ <strong>AI Coach 피드백</strong> (${failNote})`;
       finish(q, ok, `${head}<br>${esc((res && res.feedback) || "")}<br>${model((res && res.upgraded) || target)}${note}`, step);
     }).catch(() => {
       lock(false);
