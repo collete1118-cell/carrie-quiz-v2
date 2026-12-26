@@ -2263,6 +2263,50 @@ function checkAnswer() {
   updateCoach();
   preloadSprites();
   loadQuizData();
+
+<script src="speech-fix.js"></script>   ← 마이크 수정 (여기)
+
+<script>
+(function () {
+  const KEY = "carrie_voice", synth = window.speechSynthesis;
+  if (!synth) return;
+  const original = speakText;
+  function say(text, voice) {
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice; u.lang = voice.lang;
+    synth.speak(u);
+  }
+  speakText = function (raw, kind, role) {
+    const v = synth.getVoices().find(x => x.voiceURI === safeGetStorage(KEY));
+    const text = String(raw || "").replace(/[가-힣"“”]/g, "").trim();
+    if (v && text) say(text, v); else original(raw, kind, role);
+  };
+
+  const open = document.createElement("button");
+  open.textContent = "🎧 목소리 고르기";
+  open.style.cssText = "position:fixed;left:10px;bottom:10px;z-index:9000;padding:8px 12px;border-radius:20px;border:1px solid #999;background:#fff;color:#111";
+  document.body.appendChild(open);
+
+  open.onclick = function () {
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;inset:0;z-index:10000;background:#fff;color:#111;overflow:auto;padding:50px 16px";
+    const add = (label, fn) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.style.cssText = "display:block;width:100%;padding:12px;margin:6px 0;font-size:15px;color:#111";
+      b.onclick = fn; box.appendChild(b);
+    };
+    add("✅ 닫기", () => box.remove());
+    add("↩️ 원래대로", () => { safeRemoveStorage(KEY); box.remove(); });
+    synth.getVoices().filter(v => /^en/i.test(v.lang)).forEach(v =>
+      add(v.name + " (" + v.lang + ")", () => {
+        safeSetStorage(KEY, v.voiceURI);
+        say("Hi, I'm Carrie. How was your weekend?", v);
+      }));
+    document.body.appendChild(box);
+  };
+})();
 </script>
 </body>
 </html>
