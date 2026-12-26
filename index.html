@@ -1818,8 +1818,8 @@
 
   function setSkipLabel(text) { document.getElementById("btn-skip").innerText = text; }
 
-  function enterKeywordSpeakStep(q, isQuestionTask) {
-    currentStageMode = "keyword_speak";
+  function enterScrambledSpeakStep(q, isQuestionTask) {
+    currentStageMode = "scrambled_speak";
     q._assembled = true;
     document.getElementById("chunk-area").style.display = "none";
     document.getElementById("speaking-area").style.display = "block";
@@ -1828,20 +1828,53 @@
     document.getElementById("result-box").style.display = "none";
     document.getElementById("btn-check").style.display = "block";
     document.getElementById("btn-check").disabled = false;
-    document.getElementById("btn-check").innerText = "발화 완료 확인";
+    document.getElementById("btn-check").innerText = "2단계 발화 확인";
     document.getElementById("btn-skip").style.display = "block";
     setSkipLabel("⏭️ 말하기 건너뛰기");
     document.getElementById("btn-next").style.display = "none";
     react("idle");
-    document.getElementById("my-instruction").innerText = "2단계 자립 발화: 방금 만든 문장을 핵심 어휘만 보고 직접 말해 보세요!";
+    document.getElementById("my-instruction").innerText = "2단계 섞인 단어 발화: 무작위로 섞인 핵심 단어들을 보고 문장을 말해 보세요!";
 
     const container = document.getElementById("key-tags-container");
     container.innerHTML = "";
-    let kws = (q.keywords && q.keywords.length > 0) ? q.keywords : (q.chunks || []).slice(0, Math.max(2, Math.ceil((q.chunks || []).length * 0.7)));
+    let kws = (q.keywords && q.keywords.length > 0) ? [...q.keywords] : (q.chunks || []).slice();
     kws = kws.map(k => isQuestionTask ? toLowerHint(k) : k);
-    shuffleStrictly(kws).forEach(kw => { const span = document.createElement("span"); span.className = "key-tag"; span.innerText = kw; container.appendChild(span); });
+    shuffleStrictly(kws).forEach(kw => {
+      const span = document.createElement("span");
+      span.className = "key-tag";
+      span.innerText = kw;
+      container.appendChild(span);
+    });
   }
 
+  function enterHintSpeakStep(q, isQuestionTask) {
+    currentStageMode = "hint_speak";
+    document.getElementById("chunk-area").style.display = "none";
+    document.getElementById("speaking-area").style.display = "block";
+    refreshInAppTip(); setMicStatusDefault(isQuestionTask);
+    document.getElementById("speech-input").value = "";
+    document.getElementById("result-box").style.display = "none";
+    document.getElementById("btn-check").style.display = "block";
+    document.getElementById("btn-check").disabled = false;
+    document.getElementById("btn-check").innerText = "3단계 최종 발화 확인";
+    document.getElementById("btn-skip").style.display = "block";
+    setSkipLabel("⏭️ 3단계 건너뛰기");
+    document.getElementById("btn-next").style.display = "none";
+    react("idle");
+    document.getElementById("my-instruction").innerText = "3단계 자립 발화: 최소 힌트 단어만 보고 기억해서 직접 말해 보세요!";
+
+    const container = document.getElementById("key-tags-container");
+    container.innerHTML = "";
+    const allKws = (q.keywords && q.keywords.length > 0) ? [...q.keywords] : (q.chunks || []).slice();
+    const hintCount = Math.min(3, Math.max(2, Math.ceil(allKws.length * 0.35)));
+    const minimalKws = shuffleStrictly(allKws).slice(0, hintCount).map(k => isQuestionTask ? toLowerHint(k) : k);
+    minimalKws.forEach(kw => {
+      const span = document.createElement("span");
+      span.className = "key-tag";
+      span.innerText = kw;
+      container.appendChild(span);
+    });
+  }
   function switchToDragMode() {
     const q = activeList[currentIdx];
     q._dragFallback = true;
@@ -2032,7 +2065,7 @@
   }
 
   /* ---------- 채점 ---------- */
-  function checkAnswer() {
+function checkAnswer() {
     if (busy) return;
     unlockSfxOnce();
     const q = activeList[currentIdx], box = document.getElementById("result-box"), isQuestionTask = (q.type === "question_build");
@@ -2049,7 +2082,7 @@
           box.style.display = "block"; showNextButton(); return;
         }
         setMyExpression("happy"); q._assembled = true;
-        box.innerHTML = `✅ <strong>1단계 조립 완성!</strong> ${audioBtn(q.targetSentence)}<br>${esc(q.explanation || "")}<br><button type="button" class="btn btn-check" style="margin-top:10px; width:100%;" onclick="enterKeywordSpeakStep(activeList[currentIdx], ${isQuestionTask})">🎤 2단계: 핵심 어휘만 보고 직접 말해 보기 →</button>`;
+        box.innerHTML = `✅ <strong>1단계 조립 완성!</strong> ${audioBtn(q.targetSentence)}<br>${esc(q.explanation || "")}<br><button type="button" class="btn btn-check" style="margin-top:10px; width:100%;" onclick="enterScrambledSpeakStep(activeList[currentIdx], ${isQuestionTask})">🎤 2단계: 섞인 핵심 단어 보고 말해 보기 →</button>`;
         box.style.display = "block";
         document.getElementById("btn-check").style.display = "none";
         setSkipLabel("⏭️ 말하기 건너뛰기");
@@ -2093,12 +2126,26 @@
     const userText = micManualEdited ? rawInput : snapToExpected(rawInput, q.targetSentence || "");
     document.getElementById("speech-input").value = userText;
 
+    const finishSpeakingPass = (feedbackHtml) => {
+      setMyExpression("happy");
+      box.className = "box-correct";
+      if (currentStageMode === "scrambled_speak") {
+        box.innerHTML = `${feedbackHtml}<br><button type="button" class="btn btn-check" style="margin-top:10px; width:100%;" onclick="enterHintSpeakStep(activeList[currentIdx], ${isQuestionTask})">🔥 3단계: 최소 힌트만 보고 자립 발화 →</button>`;
+        box.style.display = "block";
+        document.getElementById("btn-check").style.display = "none";
+        setSkipLabel("⏭️ 3단계 건너뛰기");
+      } else {
+        recordOutcome(q, true);
+        box.innerHTML = feedbackHtml;
+        box.style.display = "block";
+        showNextButton();
+      }
+    };
+
     const sm = sentenceMatch(userText, q.targetSentence || "");
     if (sm.expLen >= 2 && sm.score >= 0.85 && sm.extra <= Math.ceil(sm.expLen * 0.5)) {
-      recordOutcome(q, true); setMyExpression("happy");
-      box.className = "box-correct";
-      box.innerHTML = `✅ <strong>완벽해요!</strong> 거의 그대로 말했어요.<br><strong>모범 문장:</strong> "${esc(q.targetSentence)}" ${audioBtn(q.targetSentence)}`;
-      box.style.display = "block"; showNextButton(); return;
+      finishSpeakingPass(`✅ <strong>완벽해요!</strong> 거의 그대로 말했어요.<br><strong>모범 문장:</strong> "${esc(q.targetSentence)}" ${audioBtn(q.targetSentence)}`);
+      return;
     }
 
     const checkBtn = document.getElementById("btn-check"), skipBtn = document.getElementById("btn-skip"), backBtn = document.getElementById("btn-back");
@@ -2114,21 +2161,25 @@
       level: STUDENT_LEVEL, goals: STUDENT_GOALS
     })
       .then((res) => {
-        busy = false; checkBtn.disabled = false; skipBtn.disabled = false; backBtn.disabled = false; checkBtn.innerText = "정답 확인";
+        busy = false; checkBtn.disabled = false; skipBtn.disabled = false; backBtn.disabled = false;
+        checkBtn.innerText = currentStageMode === "scrambled_speak" ? "2단계 발화 확인" : "3단계 최종 발화 확인";
         if (askedIdx !== currentIdx) return;
         const passed = Boolean(res && res.passed);
         const model = (res && res.upgraded) || q.targetSentence || "";
-        recordOutcome(q, passed);
         const note = (res && res.fallback) ? "<br><em>(AI 채점이 일시적으로 불가해 키워드 기준으로 임시 채점했어요)</em>" : "";
-        setMyExpression(passed ? "happy" : "thinking");
-        box.className = passed ? "box-correct" : "box-wrong";
-        box.innerHTML = passed
-          ? `✅ <strong>좋아요!</strong><br>${esc(res.feedback || "")}<br><strong>추천 문장:</strong> "${esc(model)}" ${audioBtn(model)}${note}`
-          : `❌ <strong>AI Coach 피드백:</strong><br>${esc((res && res.feedback) || "")}<br><strong>모범 표현:</strong> "${esc(model)}" ${audioBtn(model)}${note}`;
-        box.style.display = "block"; showNextButton();
+        if (passed) {
+          finishSpeakingPass(`✅ <strong>좋아요!</strong><br>${esc(res.feedback || "")}<br><strong>추천 문장:</strong> "${esc(model)}" ${audioBtn(model)}${note}`);
+        } else {
+          recordOutcome(q, false);
+          setMyExpression("thinking");
+          box.className = "box-wrong";
+          box.innerHTML = `❌ <strong>AI Coach 피드백:</strong><br>${esc((res && res.feedback) || "")}<br><strong>모범 표현:</strong> "${esc(model)}" ${audioBtn(model)}${note}`;
+          box.style.display = "block"; showNextButton();
+        }
       })
       .catch(() => {
-        busy = false; checkBtn.disabled = false; skipBtn.disabled = false; backBtn.disabled = false; checkBtn.innerText = "정답 확인";
+        busy = false; checkBtn.disabled = false; skipBtn.disabled = false; backBtn.disabled = false;
+        checkBtn.innerText = currentStageMode === "scrambled_speak" ? "2단계 발화 확인" : "3단계 최종 발화 확인";
         react("idle");
         if (askedIdx !== currentIdx) return;
         notify("채점 서버에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.");
@@ -2213,6 +2264,7 @@
   preloadSprites();
   loadQuizData();
 </script>
- <script src="speech-fix.js"></script>
 </body>
+<script src="speech-fix.js"></script>
 </html>
+
