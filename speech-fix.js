@@ -1,4 +1,4 @@
-/* 말하기 1·2·3단계 + 아이폰/아이패드 고음질 음성(Ava) + 아이패드 마이크 안정화
+/* 말하기 1·2·3단계(오답 시 즉시 다음 문제→오답 라운드) + 캐리(Samantha 고정) / 학생 성별·단계별 목소리 분리 + 아이패드 마이크 안정화
    index.html의 </body> 바로 위에서 불러옵니다. */
 (function () {
   const SILENCE_MS = 6000, MAX_MS = 60000, BTN = "발화 완료 확인";
@@ -13,9 +13,9 @@
   css.textContent = ".tool-row .mini-btn:nth-child(2){display:none}";
   document.head.appendChild(css);
 
-  /* ---------- 음성 합성: 문장 테트리스(speech.ts)와 동일한 iOS/iPadOS 고음질 방식 ---------- */
+  /* ---------- 음성 합성: 캐리(Samantha 고정) + 학생(성별 일치 & 1·2·3단계별 다른 목소리) ---------- */
   const FIX_ROBOT_RE =
-    /\b(Reed|Eddy|Flo|Grandma|Grandpa|Rocko|Sandy|Shelley|Fred|Albert|Ralph|Junior|Kathy|Bahh|Bells|Boing|Bubbles|Cellos|Bad News|Good News|Deranged|Hysterical|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|eSpeak|Compact)\b/i;
+    /\b(Reed|Eddy|Flo|Grandma|Grandpa|Rocko|Sandy|Shelley|Fred|Albert|Ralph|Junior|Kathy|Bahh|Bells|Boing|Bubbles|Cellos|Bad News|Good News|Deranged|Hysterical|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|eSpeak)\b/i;
 
   function isHqVoiceFix(v) {
     const meta = `${(v && v.name) || ""} ${(v && v.voiceURI) || ""}`;
@@ -27,27 +27,72 @@
     );
   }
 
+  function baseVoiceName(v) {
+    return String((v && v.name) || "").replace(/\s*\(.*?\)\s*/g, "").trim().toLowerCase();
+  }
+
   function scoreVoiceFix(v, want) {
     const n = String((v && v.name) || "");
     const meta = `${n} ${(v && v.voiceURI) || ""}`;
     const l = String((v && v.lang) || "").replace("_", "-");
-    if (!/^en([-_]|$)/i.test(l) || FIX_ROBOT_RE.test(n) || /compact/i.test(meta)) return -2000;
+    if (!/^en([-_]|$)/i.test(l) || FIX_ROBOT_RE.test(n)) return -2000;
+
     const g = guessVoiceGender(v);
     let s = 0;
     if (g === want) s += 300;
     else if (g && g !== want) s -= 600;
-    if (/natural|neural|online/i.test(meta)) s += 130;
-    if (/premium|enhanced|siri|고품질|프리미엄/i.test(meta)) s += 115;
-    if (/Google UK English (Male|Female)/i.test(n)) s += 100;
-    if (/^Google US English$/i.test(n)) s += 95;
-    if (v.localService === false) s += 25;
-    if (/\b(Ava|Zoe|Joelle|Allison|Nicky|Samantha|Serena|Karen|Moira|Tessa|Aaron|Alex|Daniel|Evan|Nathan|Arthur|Oliver|Tom)\b/i.test(n)) {
-      s += /premium|enhanced|siri|natural|neural|고품질|프리미엄/i.test(meta) ? 45 : 20;
+
+    if (/natural|neural|online/i.test(meta)) s += 200;
+    if (/premium|enhanced|siri|고품질|프리미엄/i.test(meta)) s += 180;
+    if (/Google UK English (Male|Female)/i.test(n)) s += 150;
+    if (/^Google US English$/i.test(n)) s += 145;
+    if (v.localService === false) s += 30;
+    if (/compact/i.test(meta)) s -= 80;
+
+    if (/\b(Samantha|Ava|Zoe|Joelle|Allison|Nicky|Serena|Karen|Moira|Tessa|Martha|Kate|Daniel|Aaron|Alex|Evan|Nathan|Arthur|Oliver|Tom|Gordon|Rishi)\b/i.test(n)) {
+      s += isHqVoiceFix(v) ? 50 : 25;
     }
+
     if (/^en-US$/i.test(l)) s += 14;
-    else if (/^en-(GB|AU|CA)$/i.test(l)) s += 10;
+    else if (/^en-(GB|AU|IE|CA)$/i.test(l)) s += 10;
     else s += 4;
     return s;
+  }
+
+  function getUniqueRankedVoices(voices, want) {
+    const sorted = voices
+      .map(v => ({ v, sc: scoreVoiceFix(v, want) }))
+      .filter(x => x.sc > 0)
+      .sort((a, b) => b.sc - a.sc)
+      .map(x => x.v);
+
+    const seen = new Set();
+    const out = [];
+    for (const v of sorted) {
+      const key = baseVoiceName(v);
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(v);
+      }
+    }
+    return out;
+  }
+
+  function pickCarrieVoice(females) {
+    // 1순위: 고음질 Samantha, 2순위: 일반 Samantha, 3순위: 최고 점수 미국 여성
+    return (
+      females.find(v => /\bsamantha\b/i.test(v.name) && isHqVoiceFix(v)) ||
+      females.find(v => /\bsamantha\b/i.test(v.name)) ||
+      females.find(v => /^en-US$/i.test(String(v.lang || "").replace("_", "-"))) ||
+      females[0] ||
+      null
+    );
+  }
+
+  function getCurrentStepIndex() {
+    if (currentStageMode === "step3") return 2;
+    if (currentStageMode === "step2") return 1;
+    return 0; // 1단계 (drag / choice / pair 등)
   }
 
   let _fixTtsTimer = null;
@@ -77,48 +122,28 @@
           if (typeof synth.resume === "function") synth.resume();
           const voices = synth.getVoices() || [];
           const ios = isAppleTouch();
-          const ranked = (want) => voices
-            .map(v => ({ v, sc: scoreVoiceFix(v, want) }))
-            .filter(x => x.sc > -500)
-            .sort((a, b) => b.sc - a.sc)
-            .map(x => x.v);
+          const females = getUniqueRankedVoices(voices, "female");
+          const males = getUniqueRankedVoices(voices, "male");
+          const carrieVoice = pickCarrieVoice(females);
+          const stepIdx = getCurrentStepIndex(); // 0: 1단계, 1: 2단계, 2: 3단계
 
-          const females = ranked("female");
-          const males = ranked("male");
-          const hqFemales = females.filter(isHqVoiceFix);
-          const hqMales = males.filter(isHqVoiceFix);
-          const usHqFemale = hqFemales.find(v => /^en-US$/i.test(v.lang.replace("_", "-"))) || null;
-
-          const isKid = (kind === "kid");
-          const wantMale = (kind === "boy" || isKid);
-          const isFemaleStudent = (kind === "girl2" || (role === "me" && kind === "girl"));
-
+          const isMaleStudent = (kind === "boy" || kind === "kid");
           let chosenVoice = null;
           let pitch = 1.0;
-          let rate = 0.94;
+          let rate = ios ? 1.0 : 0.94;
 
-          if (ios) {
-            // 아이폰·아이패드: 확인된 고음질 음성만 지정, 숨겨져 있으면 null로 두어 시스템 설정 음성(Ava 프리미엄) 사용
-            pitch = 1.0;
-            rate = 1.0;
-            if (wantMale) {
-              chosenVoice = hqMales[0] || null;
-            } else {
-              chosenVoice = usHqFemale || hqFemales[0] || null;
-            }
+          if (role === "coach") {
+            // 캐리는 1·2·3단계 모두 Samantha 고정
+            chosenVoice = carrieVoice;
+          } else if (isMaleStudent) {
+            // 남학생: 1·2·3단계마다 다른 남성 목소리 선택
+            const malePool = males.slice(0, 3);
+            chosenVoice = malePool.length ? malePool[stepIdx % malePool.length] : null;
           } else {
-            if (isKid) {
-              chosenVoice = hqMales.find(v => /\b(Evan|Nathan|Aaron|Liam|Ryan|Andrew|Guy|Oliver)\b/i.test(v.name)) || males[0] || females[0] || null;
-              pitch = 1.05;
-              rate = 0.98;
-            } else if (wantMale) {
-              chosenVoice = males[0] || females[0] || null;
-            } else if (isFemaleStudent) {
-              const f1 = usHqFemale || females[0] || null;
-              chosenVoice = hqFemales.find(v => !f1 || v.name !== f1.name) || f1 || males[0] || null;
-            } else {
-              chosenVoice = usHqFemale || females[0] || males[0] || null;
-            }
+            // 여학생: 캐리(Samantha)를 제외한 여성 목소리 중에서 1·2·3단계마다 다르게 선택
+            const otherFemales = females.filter(v => !/\bsamantha\b/i.test(v.name) && (!carrieVoice || v.name !== carrieVoice.name));
+            const femalePool = otherFemales.length ? otherFemales.slice(0, 3) : females.slice(0, 3);
+            chosenVoice = femalePool.length ? femalePool[stepIdx % femalePool.length] : carrieVoice;
           }
 
           const chunks = (clean.match(/[^.!?;]+[.!?;]*/g) || [clean]).map(s => s.trim()).filter(Boolean);
@@ -280,13 +305,18 @@
   function showResult(passed, html, step) {
     const box = el("result-box");
     box.className = passed ? "box-correct" : "box-wrong";
-    if (step < 3) {
+    // 정답일 때만 다음 단계(2단계/3단계)로 진행, 틀리면 바로 다음 문제로 이동(오답 라운드에서 재도전)
+    if (passed && step < 3) {
       html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="goStep(${step + 1})">${step + 1}단계로 가기 →</button>`;
+      box.innerHTML = html;
+      box.style.display = "block";
+      el("btn-check").style.display = "none";
+      hideSkip();
+    } else {
+      box.innerHTML = html;
+      box.style.display = "block";
+      showNextButton();
     }
-    box.innerHTML = html;
-    box.style.display = "block";
-    if (step < 3) { el("btn-check").style.display = "none"; hideSkip(); }
-    else showNextButton();
   }
 
   function finish(q, passed, html, step) {
@@ -331,7 +361,10 @@
       const chips = [...document.querySelectorAll("#slot .slot-chip")];
       if (!chips.length) { notify("단어를 탭해서 문장을 완성해 주세요!"); return; }
       const ok = normalizeText(chips.map(c => c.innerText).join(" ")) === normalizeText(target);
-      finish(q, ok, `${ok ? "✅ 1단계 완성!" : "❌ 어순을 확인해 보세요."}<br>${model(target)}<br>${esc(q.explanation || "")}`, 1);
+      const msg = ok
+        ? `✅ <strong>1단계 완성!</strong><br>${model(target)}<br>${esc(q.explanation || "")}`
+        : `❌ <strong>어순을 다시 확인해 보세요.</strong> (오답 라운드에서 다시 나와요)<br><strong>정답:</strong> ${model(target)}<br>${esc(q.explanation || "")}`;
+      finish(q, ok, msg, 1);
       return;
     }
 
@@ -358,7 +391,8 @@
       if (activeList[currentIdx] !== q) return;
       const ok = Boolean(res && res.passed);
       const note = res && res.fallback ? "<br><em>(AI 채점이 일시적으로 불가해 임시 채점했어요)</em>" : "";
-      finish(q, ok, `${ok ? "✅ 좋아요!" : "❌ AI Coach 피드백"}<br>${esc((res && res.feedback) || "")}<br>${model((res && res.upgraded) || target)}${note}`, step);
+      const head = ok ? "✅ <strong>좋아요!</strong>" : "❌ <strong>AI Coach 피드백</strong> (오답 라운드에서 다시 나와요)";
+      finish(q, ok, `${head}<br>${esc((res && res.feedback) || "")}<br>${model((res && res.upgraded) || target)}${note}`, step);
     }).catch(() => {
       lock(false);
       notify("채점 서버에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.");
