@@ -1,8 +1,4 @@
-// 카톡 인앱 브라우저 감지 시 자동으로 외부 브라우저(Safari/Chrome)로 탈출
-if (/KAKAOTALK/i.test(navigator.userAgent || "")) {
-  location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
-}
-/* 말하기 1·2·3단계(오답 시 즉시 다음 문제→오답 라운드) + 캐리(Samantha 고정) / 학생 성별·단계별 목소리 분리 + 아이패드 마이크 안정화
+/* 말하기 1·2·3단계(오답 시 즉시 다음 문제→오답 라운드) + 캐리(Samantha 고정) / 학생 성별·1·2·3단계별 자연 음성 + 아이패드 마이크 안정화
    index.html의 </body> 바로 위에서 불러옵니다. */
 (function () {
   const SILENCE_MS = 6000, MAX_MS = 60000, BTN = "발화 완료 확인";
@@ -12,23 +8,24 @@ if (/KAKAOTALK/i.test(navigator.userAgent || "")) {
   const isAppleTouch = () =>
     /iPad|iPhone|iPod/i.test(navigator.userAgent || "") ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const VDEBUG = new URLSearchParams(window.location.search).get("vdebug") === "1";
 
   const css = document.createElement("style");
   css.textContent = ".tool-row .mini-btn:nth-child(2){display:none}";
   document.head.appendChild(css);
 
-  /* ---------- 음성 합성: 캐리(Samantha 고정) + 학생(성별 일치 & 1·2·3단계별 다른 목소리) ---------- */
+  /* ---------- 음성 합성: 원래 잘 나오던 방식 복구 + 캐리(Samantha) / 학생 성별·단계별 분리 ---------- */
+  // 실제 로봇/장난감 음성만 이름으로 차단 (voiceURI의 compact는 Siri 음성까지 막으므로 차단하지 않음)
   const FIX_ROBOT_RE =
     /\b(Reed|Eddy|Flo|Grandma|Grandpa|Rocko|Sandy|Shelley|Fred|Albert|Ralph|Junior|Kathy|Bahh|Bells|Boing|Bubbles|Cellos|Bad News|Good News|Deranged|Hysterical|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|eSpeak)\b/i;
 
-  function isHqVoiceFix(v) {
-    const meta = `${(v && v.name) || ""} ${(v && v.voiceURI) || ""}`;
-    if (/compact/i.test(meta)) return false;
-    return (
-      /(natural|neural|online|premium|enhanced|siri|고품질|프리미엄)/i.test(meta) ||
-      /^Google /i.test(String((v && v.name) || "")) ||
-      (v && v.localService === false)
-    );
+  function guessGenderFix(v) {
+    const n = String((v && v.name) || "");
+    if (/^Google US English$/i.test(n) || /Google UK English Female/i.test(n)) return "female";
+    if (/Google UK English Male/i.test(n)) return "male";
+    if (/\bfemale\b|en-(us|gb)-x-(sfg|tpf|gba)|voice\s*(1|3)\b|\b(ava|zoe|joelle|allison|nicky|samantha|serena|stephanie|karen|moira|tessa|kate|martha|catherine|matilda|victoria|aria|jenny|emma|michelle|sonia|libby|zira|hazel|susan|joanna|kendra|kimberly|salli|ivy|amy|olivia|nova)\b/i.test(n)) return "female";
+    if (/\bmale\b|en-(us|gb)-x-(iom|iol|tpd|gbd|rjs)|voice\s*(2|4)\b|\b(aaron|alex|daniel|evan|nathan|arthur|oliver|tom|lee|malcolm|jamie|rishi|gordon|david|mark|guy|andrew|brian|christopher|eric|steffan|ryan|george|james|matthew|liam|noah|roger|davis)\b/i.test(n)) return "male";
+    return "";
   }
 
   function baseVoiceName(v) {
@@ -41,20 +38,23 @@ if (/KAKAOTALK/i.test(navigator.userAgent || "")) {
     const l = String((v && v.lang) || "").replace("_", "-");
     if (!/^en([-_]|$)/i.test(l) || FIX_ROBOT_RE.test(n)) return -2000;
 
-    const g = guessVoiceGender(v);
+    const g = guessGenderFix(v);
     let s = 0;
     if (g === want) s += 300;
     else if (g && g !== want) s -= 600;
 
+    // 고음질(프리미엄/향상된 음질/Siri/Natural/Google) 최우선
+    if (/premium|enhanced|프리미엄|고품질/i.test(meta)) s += 220;
     if (/natural|neural|online/i.test(meta)) s += 200;
-    if (/premium|enhanced|siri|고품질|프리미엄/i.test(meta)) s += 180;
+    if (/siri/i.test(meta)) s += 170;
     if (/Google UK English (Male|Female)/i.test(n)) s += 150;
     if (/^Google US English$/i.test(n)) s += 145;
     if (v.localService === false) s += 30;
-    if (/compact/i.test(meta)) s -= 80;
+    // super-compact는 차단이 아니라 감점만 해서 프리미엄이 있으면 프리미엄이 무조건 이기게 처리
+    if (/super-compact/i.test(meta)) s -= 45;
 
     if (/\b(Samantha|Ava|Zoe|Joelle|Allison|Nicky|Serena|Karen|Moira|Tessa|Martha|Kate|Daniel|Aaron|Alex|Evan|Nathan|Arthur|Oliver|Tom|Gordon|Rishi)\b/i.test(n)) {
-      s += isHqVoiceFix(v) ? 50 : 25;
+      s += 45;
     }
 
     if (/^en-US$/i.test(l)) s += 14;
@@ -82,21 +82,15 @@ if (/KAKAOTALK/i.test(navigator.userAgent || "")) {
     return out;
   }
 
-  function pickCarrieVoice(females) {
-    // 1순위: 고음질 Samantha, 2순위: 일반 Samantha, 3순위: 최고 점수 미국 여성
-    return (
-      females.find(v => /\bsamantha\b/i.test(v.name) && isHqVoiceFix(v)) ||
-      females.find(v => /\bsamantha\b/i.test(v.name)) ||
-      females.find(v => /^en-US$/i.test(String(v.lang || "").replace("_", "-"))) ||
-      females[0] ||
-      null
-    );
-  }
-
   function getCurrentStepIndex() {
     if (currentStageMode === "step3") return 2;
     if (currentStageMode === "step2") return 1;
-    return 0; // 1단계 (drag / choice / pair 등)
+    return 0;
+  }
+
+  // 음성 목록 미리 깨워두기
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.getVoices(); } catch (e) {}
   }
 
   let _fixTtsTimer = null;
@@ -126,28 +120,39 @@ if (/KAKAOTALK/i.test(navigator.userAgent || "")) {
           if (typeof synth.resume === "function") synth.resume();
           const voices = synth.getVoices() || [];
           const ios = isAppleTouch();
+          const stepIdx = getCurrentStepIndex();
+          const isMaleStudent = (kind === "boy" || kind === "kid");
+
           const females = getUniqueRankedVoices(voices, "female");
           const males = getUniqueRankedVoices(voices, "male");
-          const carrieVoice = pickCarrieVoice(females);
-          const stepIdx = getCurrentStepIndex(); // 0: 1단계, 1: 2단계, 2: 3단계
 
-          const isMaleStudent = (kind === "boy" || kind === "kid");
+          const carrieVoice =
+            females.find(v => /\bsamantha\b/i.test(v.name)) ||
+            females.find(v => /^en-US$/i.test(String(v.lang || "").replace("_", "-"))) ||
+            females[0] ||
+            null;
+
           let chosenVoice = null;
           let pitch = 1.0;
           let rate = ios ? 1.0 : 0.94;
 
           if (role === "coach") {
-            // 캐리는 1·2·3단계 모두 Samantha 고정
+            // 캐리: 항상 Samantha (고음질 우선)
             chosenVoice = carrieVoice;
           } else if (isMaleStudent) {
-            // 남학생: 1·2·3단계마다 다른 남성 목소리 선택
+            // 남학생: 1·2·3단계마다 다른 남성 목소리
             const malePool = males.slice(0, 3);
             chosenVoice = malePool.length ? malePool[stepIdx % malePool.length] : null;
           } else {
-            // 여학생: 캐리(Samantha)를 제외한 여성 목소리 중에서 1·2·3단계마다 다르게 선택
+            // 여학생: 캐리(Samantha)를 제외한 여성 목소리 중에서 1·2·3단계마다 다르게
             const otherFemales = females.filter(v => !/\bsamantha\b/i.test(v.name) && (!carrieVoice || v.name !== carrieVoice.name));
             const femalePool = otherFemales.length ? otherFemales.slice(0, 3) : females.slice(0, 3);
             chosenVoice = femalePool.length ? femalePool[stepIdx % femalePool.length] : carrieVoice;
+          }
+
+          if (VDEBUG) {
+            const st = el("mic-status");
+            if (st) st.innerText = `[음성확인] role=${role} step=${stepIdx + 1} voice=${chosenVoice ? chosenVoice.name : "default"} (여:${females.slice(0,3).map(v=>v.name).join(",")} / 남:${males.slice(0,3).map(v=>v.name).join(",")})`;
           }
 
           const chunks = (clean.match(/[^.!?;]+[.!?;]*/g) || [clean]).map(s => s.trim()).filter(Boolean);
@@ -309,7 +314,6 @@ if (/KAKAOTALK/i.test(navigator.userAgent || "")) {
   function showResult(passed, html, step) {
     const box = el("result-box");
     box.className = passed ? "box-correct" : "box-wrong";
-    // 정답일 때만 다음 단계(2단계/3단계)로 진행, 틀리면 바로 다음 문제로 이동(오답 라운드에서 재도전)
     if (passed && step < 3) {
       html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="goStep(${step + 1})">${step + 1}단계로 가기 →</button>`;
       box.innerHTML = html;
