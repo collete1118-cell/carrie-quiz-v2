@@ -1,7 +1,4 @@
-/* 말하기 1·2·3단계 맞춤 복습 로직
-   - 본 라운드: 1단계 오답→바로 다음(리뷰 1단계) / 2단계 오답→3단계까지 훈련 후 다음(리뷰 2단계) / 3단계 오답→다음(리뷰 3단계)
-   - 리뷰 라운드: 틀린 단계부터 시작, 틀리면 통과할 때까지 같은 단계 무한 반복 훈련 후 다음 문제
-   - 고음질 자연 음성(Compact 차단) + 아이패드 마이크 안정화 */
+/* v9: 말하기 1·2·3단계 맞춤 복습 로직 + 캐리(iOS Ava 프리미엄 = 문장 테트리스 방식) / 학생 성별·단계별 자연 음성 + 아이패드 마이크 안정화 */
 (function () {
   const SILENCE_MS = 6000, MAX_MS = 60000, BTN = "발화 완료 확인";
   const el = (id) => document.getElementById(id);
@@ -16,7 +13,7 @@
   css.textContent = ".tool-row .mini-btn:nth-child(2){display:none}";
   document.head.appendChild(css);
 
-  /* ---------- 음성 합성: 고음질 자연 음성 최우선 (Compact 기계음 차단) ---------- */
+  /* ---------- 음성 합성: 캐리(iOS는 문장 테트리스와 동일하게 시스템 Ava 프리미엄 사용) + 학생(성별·단계별 분리) ---------- */
   const FIX_ROBOT_RE =
     /\b(Reed|Eddy|Flo|Grandma|Grandpa|Rocko|Sandy|Shelley|Fred|Albert|Ralph|Junior|Kathy|Bahh|Bells|Boing|Bubbles|Cellos|Bad News|Good News|Deranged|Hysterical|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|eSpeak)\b/i;
 
@@ -62,7 +59,7 @@
     else if (g && g !== want) s -= 600;
 
     if (isCompactVoice(v)) {
-      s -= 350;
+      s -= 150;
     } else {
       if (/premium|프리미엄/i.test(meta)) s += 260;
       if (/enhanced|고품질|향상/i.test(meta)) s += 240;
@@ -73,8 +70,8 @@
       if (v.localService === false) s += 40;
     }
 
-    if (/\b(Samantha|Ava|Zoe|Joelle|Allison|Nicky|Serena|Karen|Moira|Tessa|Martha|Kate|Daniel|Aaron|Alex|Evan|Nathan|Arthur|Oliver|Tom|Gordon|Rishi)\b/i.test(n)) {
-      s += isHqVoiceFix(v) ? 50 : 15;
+    if (/\b(Ava|Zoe|Joelle|Allison|Nicky|Samantha|Serena|Karen|Moira|Tessa|Martha|Kate|Daniel|Aaron|Alex|Evan|Nathan|Arthur|Oliver|Tom|Gordon|Rishi)\b/i.test(n)) {
+      s += isHqVoiceFix(v) ? 50 : 20;
     }
 
     if (/^en-US$/i.test(l)) s += 14;
@@ -86,7 +83,7 @@
   function getUniqueRankedVoices(voices, want) {
     const sorted = voices
       .map(v => ({ v, sc: scoreVoiceFix(v, want) }))
-      .filter(x => x.sc > -1000)
+      .filter(x => x.sc > 0)
       .sort((a, b) => b.sc - a.sc)
       .map(x => x.v);
 
@@ -147,11 +144,18 @@
           const hqFemales = females.filter(isHqVoiceFix);
           const hqMales = males.filter(isHqVoiceFix);
 
-          const carrieVoice =
-            hqFemales.find(v => /\bsamantha\b/i.test(v.name)) ||
-            hqFemales[0] ||
-            females[0] ||
-            null;
+          // 캐리 목소리:
+          // - iOS/iPadOS: 고음질 Ava/US여성이 목록에 있으면 사용, 숨겨져 있으면 null로 비워 시스템 기본(Ava 프리미엄) 사용 (기계음 Samantha 절대 선택 안 함)
+          // - PC/Android: Ava 우선 → 고음질 여성 → 일반 여성
+          const carrieVoice = ios
+            ? (hqFemales.find(v => /\bava\b/i.test(v.name)) ||
+               hqFemales.find(v => /^en-US$/i.test(String(v.lang || "").replace("_", "-"))) ||
+               hqFemales[0] ||
+               null)
+            : (hqFemales.find(v => /\bava\b/i.test(v.name)) ||
+               hqFemales[0] ||
+               females[0] ||
+               null);
 
           let chosenVoice = null;
           let pitch = 1.0;
@@ -163,15 +167,17 @@
             const malePool = (hqMales.length ? hqMales : males).slice(0, 3);
             chosenVoice = malePool.length ? malePool[stepIdx % malePool.length] : null;
           } else {
-            const otherHqFemales = hqFemales.filter(v => !carrieVoice || v.name !== carrieVoice.name);
-            const otherAnyFemales = females.filter(v => !isCompactVoice(v) && (!carrieVoice || v.name !== carrieVoice.name));
-            const femalePool = (otherHqFemales.length ? otherHqFemales : otherAnyFemales).slice(0, 3);
+            // 여학생: 기계음 Samantha 및 캐리 목소리 제외, 자연스러운 다른 여성 음성(Karen, Moira 등) 순환
+            const otherHqFemales = hqFemales.filter(v => !/\bsamantha\b/i.test(v.name) && (!carrieVoice || v.name !== carrieVoice.name));
+            const otherFemales = females.filter(v => !/\bsamantha\b/i.test(v.name) && (!carrieVoice || v.name !== carrieVoice.name));
+            const femalePool = (otherHqFemales.length ? otherHqFemales : otherFemales).slice(0, 3);
             chosenVoice = femalePool.length ? femalePool[stepIdx % femalePool.length] : carrieVoice;
           }
 
           if (VDEBUG) {
             const st = el("mic-status");
-            if (st) st.innerText = `[음성확인] ${role}(${stepIdx + 1}단계): ${chosenVoice ? chosenVoice.name : "default"} | HQ여:${hqFemales.slice(0,3).map(v=>v.name).join(",") || "없음"} | HQ남:${hqMales.slice(0,3).map(v=>v.name).join(",") || "없음"}`;
+            const vLabel = chosenVoice ? chosenVoice.name : "시스템기본(Ava)";
+            if (st) st.innerText = `[v9 음성확인] ${role}(${stepIdx + 1}단계): ${vLabel}`;
           }
 
           const chunks = (clean.match(/[^.!?;]+[.!?;]*/g) || [clean]).map(s => s.trim()).filter(Boolean);
@@ -371,7 +377,6 @@
     box.className = passed ? "box-correct" : "box-wrong";
 
     if (isReviewRound) {
-      // 리뷰 라운드: 틀리면 통과할 때까지 같은 단계 무한 반복
       if (!passed) {
         html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="retryStep(${step})">🔄 ${step}단계 다시 도전하기</button>`;
         box.innerHTML = html;
@@ -393,7 +398,6 @@
       return;
     }
 
-    // 본 라운드
     if (!passed) {
       if (!q._retryFromStep || step < q._retryFromStep) {
         q._retryFromStep = step;
@@ -404,14 +408,12 @@
       recordOutcome(q, false);
 
       if (step === 2) {
-        // 2단계 오답: 리뷰(2단계 시작) 예약 + 3단계까지는 일단 훈련 후 다음 문제
         html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="goStep(3)">🔥 3단계까지 연습해 보기 →</button>`;
         box.innerHTML = html;
         box.style.display = "block";
         el("btn-check").style.display = "none";
         hideSkip();
       } else {
-        // 1단계 오답 또는 3단계 오답: 바로 다음 문제 (리뷰에서 해당 단계부터 시작)
         box.innerHTML = html;
         box.style.display = "block";
         showNextButton();
