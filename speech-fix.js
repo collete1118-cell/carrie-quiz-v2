@@ -1,3 +1,7 @@
+// 카톡 인앱 브라우저 감지 시 자동으로 외부 브라우저(Safari/Chrome)로 탈출
+if (/KAKAOTALK/i.test(navigator.userAgent || "")) {
+  location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
+}
 /* 말하기 1·2·3단계(오답 시 즉시 다음 문제→오답 라운드) + 캐리(Samantha 고정) / 학생 성별·단계별 목소리 분리 + 아이패드 마이크 안정화
    index.html의 </body> 바로 위에서 불러옵니다. */
 (function () {
