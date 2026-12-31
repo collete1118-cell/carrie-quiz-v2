@@ -1,4 +1,4 @@
-/* v9: 말하기 1·2·3단계 맞춤 복습 로직 + 캐리(iOS Ava 프리미엄 = 문장 테트리스 방식) / 학생 성별·단계별 자연 음성 + 아이패드 마이크 안정화 */
+/* v10: 말하기 1·2·3단계 맞춤 복습 로직 + Samantha/남성/로봇 기계음 완전 차단 + 자연스러운 여성 억양 분리 + 아이패드 마이크 안정화 */
 (function () {
   const SILENCE_MS = 6000, MAX_MS = 60000, BTN = "발화 완료 확인";
   const el = (id) => document.getElementById(id);
@@ -13,90 +13,68 @@
   css.textContent = ".tool-row .mini-btn:nth-child(2){display:none}";
   document.head.appendChild(css);
 
-  /* ---------- 음성 합성: 캐리(iOS는 문장 테트리스와 동일하게 시스템 Ava 프리미엄 사용) + 학생(성별·단계별 분리) ---------- */
-  const FIX_ROBOT_RE =
-    /\b(Reed|Eddy|Flo|Grandma|Grandpa|Rocko|Sandy|Shelley|Fred|Albert|Ralph|Junior|Kathy|Bahh|Bells|Boing|Bubbles|Cellos|Bad News|Good News|Deranged|Hysterical|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|eSpeak)\b/i;
+  /* ---------- 음성 합성: Samantha·로봇·남성 기계음 차단 + 고음질/자연스러운 여성 억양 분리 ---------- */
+  const QUALITY_RE = /\b(premium|enhanced|natural|neural|online|siri|프리미엄|고품질|향상)\b/i;
+  const BAD_VOICE_RE =
+    /\b(samantha|espeak|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|fred|grandpa|grandma|eddy|reed|rocko|flo|sandy|shelley|kathy)\b/i;
+  const MALE_VOICE_RE =
+    /\b(male|alex|aaron|evan|nathan|tom|guy|andrew|brian|christopher|davis|eric|mark|matthew|david|roger|steffan|daniel|oliver|arthur|ryan|lee|malcolm|jamie|rishi|gordon|george|james|liam|noah)\b/i;
 
-  function guessGenderFix(v) {
-    const n = String((v && v.name) || "");
-    if (/^Google US English$/i.test(n) || /Google UK English Female/i.test(n)) return "female";
-    if (/Google UK English Male/i.test(n)) return "male";
-    if (/\bfemale\b|en-(us|gb)-x-(sfg|tpf|gba)|voice\s*(1|3)\b|\b(ava|zoe|joelle|allison|nicky|samantha|serena|stephanie|karen|moira|tessa|kate|martha|catherine|matilda|victoria|aria|jenny|emma|michelle|sonia|libby|zira|hazel|susan|joanna|kendra|kimberly|salli|ivy|amy|olivia|nova)\b/i.test(n)) return "female";
-    if (/\bmale\b|en-(us|gb)-x-(iom|iol|tpd|gbd|rjs)|voice\s*(2|4)\b|\b(aaron|alex|daniel|evan|nathan|arthur|oliver|tom|lee|malcolm|jamie|rishi|gordon|david|mark|guy|andrew|brian|christopher|eric|steffan|ryan|george|james|matthew|liam|noah|roger|davis)\b/i.test(n)) return "male";
-    return "";
-  }
+  const US_FEMALE_RE =
+    /\b(ava|zoe|joelle|allison|nicky|aria|jenny|michelle|victoria|susan|zira|google us english)\b/i;
+  const AU_FEMALE_RE =
+    /\b(karen|catherine|matilda|natasha|google uk english female)\b/i;
+  const IE_FEMALE_RE =
+    /\b(moira|tessa|serena|martha|kate|libby|sonia|google uk english female)\b/i;
 
-  function isCompactVoice(v) {
-    const meta = `${(v && v.name) || ""} ${(v && v.voiceURI) || ""}`;
-    if (/siri/i.test(meta)) return false;
-    return /compact|eloquence/i.test(meta);
-  }
+  function scoreVoiceFix(v, profile) {
+    const lang = String((v && v.lang) || "").toLowerCase().replace("_", "-");
+    if (!lang.startsWith("en")) return -2000;
 
-  function isHqVoiceFix(v) {
-    if (!v || isCompactVoice(v)) return false;
-    const n = String(v.name || "");
-    const meta = `${n} ${v.voiceURI || ""}`;
-    return (
-      /(premium|enhanced|natural|neural|online|siri|프리미엄|고품질|향상)/i.test(meta) ||
-      /^Google /i.test(n) ||
-      v.localService === false
-    );
-  }
+    const name = String((v && v.name) || "").toLowerCase();
+    const meta = `${name} ${String((v && v.voiceURI) || "").toLowerCase()}`;
+    if (BAD_VOICE_RE.test(name)) return -2000;
+    if (MALE_VOICE_RE.test(name)) return -1500;
+    if (/eloquence/i.test(meta)) return -2000;
 
-  function baseVoiceName(v) {
-    return String((v && v.name) || "").replace(/\s*\(.*?\)\s*/g, "").trim().toLowerCase();
-  }
+    let score = 0;
+    if (QUALITY_RE.test(meta)) score += 120;
+    if (name.includes("google")) score += 60;
+    if (/compact/i.test(meta) && !/karen|moira|tessa|serena/i.test(name)) score -= 80;
 
-  function scoreVoiceFix(v, want) {
-    const n = String((v && v.name) || "");
-    const meta = `${n} ${(v && v.voiceURI) || ""}`;
-    const l = String((v && v.lang) || "").replace("_", "-");
-    if (!/^en([-_]|$)/i.test(l) || FIX_ROBOT_RE.test(n)) return -2000;
-
-    const g = guessGenderFix(v);
-    let s = 0;
-    if (g === want) s += 300;
-    else if (g && g !== want) s -= 600;
-
-    if (isCompactVoice(v)) {
-      s -= 150;
+    if (profile === "au-female") {
+      if (lang === "en-au") score += 120;
+      else if (lang === "en-gb") score += 85;
+      else if (lang === "en-ie") score += 70;
+      if (AU_FEMALE_RE.test(name)) score += 50;
+    } else if (profile === "ie-female") {
+      if (lang === "en-ie") score += 120;
+      else if (lang === "en-gb") score += 95;
+      else if (lang === "en-za" || lang === "en-au") score += 65;
+      if (IE_FEMALE_RE.test(name)) score += 50;
     } else {
-      if (/premium|프리미엄/i.test(meta)) s += 260;
-      if (/enhanced|고품질|향상/i.test(meta)) s += 240;
-      if (/natural|neural|online/i.test(meta)) s += 230;
-      if (/siri/i.test(meta)) s += 210;
-      if (/Google UK English (Male|Female)/i.test(n)) s += 190;
-      if (/^Google US English$/i.test(n)) s += 185;
-      if (v.localService === false) s += 40;
+      // coach (us-female 우선, 없으면 자연스러운 호주/영국 여성으로 폴백 — Samantha 절대 안 씀)
+      if (lang === "en-us") score += 120;
+      else if (lang === "en-au" || lang === "en-gb" || lang === "en-ie") score += 60;
+      if (US_FEMALE_RE.test(name)) score += 60;
     }
 
-    if (/\b(Ava|Zoe|Joelle|Allison|Nicky|Samantha|Serena|Karen|Moira|Tessa|Martha|Kate|Daniel|Aaron|Alex|Evan|Nathan|Arthur|Oliver|Tom|Gordon|Rishi)\b/i.test(n)) {
-      s += isHqVoiceFix(v) ? 50 : 20;
-    }
-
-    if (/^en-US$/i.test(l)) s += 14;
-    else if (/^en-(GB|AU|IE|CA)$/i.test(l)) s += 10;
-    else s += 4;
-    return s;
+    return score;
   }
 
-  function getUniqueRankedVoices(voices, want) {
-    const sorted = voices
-      .map(v => ({ v, sc: scoreVoiceFix(v, want) }))
-      .filter(x => x.sc > 0)
-      .sort((a, b) => b.sc - a.sc)
-      .map(x => x.v);
-
-    const seen = new Set();
-    const out = [];
-    for (const v of sorted) {
-      const key = baseVoiceName(v);
-      if (!seen.has(key)) {
-        seen.add(key);
-        out.push(v);
-      }
+  function pickVoiceFix(voices, profile, excludeName) {
+    const english = (voices || []).filter(v => String((v && v.lang) || "").toLowerCase().startsWith("en"));
+    if (!english.length) return null;
+    const ranked = [...english]
+      .map(v => ({ v, sc: scoreVoiceFix(v, profile) }))
+      .filter(x => x.sc > -500)
+      .sort((a, b) => b.sc - a.sc);
+    if (!ranked.length) return null;
+    if (excludeName) {
+      const diff = ranked.find(x => x.v.name !== excludeName);
+      if (diff) return diff.v;
     }
-    return out;
+    return ranked[0].v;
   }
 
   function getCurrentStepIndex() {
@@ -123,7 +101,6 @@
       if (needCancel) synth.cancel();
 
       const role = slotRole || "coach";
-      const kind = charKind || (role === "me" ? STUDENT_KIND : COACH_KIND);
       const animElId = role === "me" ? "me-char-box" : "coach-box";
       const animKind = role === "me" ? STUDENT_KIND : COACH_KIND;
       const animEl = el(animElId);
@@ -135,49 +112,24 @@
         try {
           if (typeof synth.resume === "function") synth.resume();
           const voices = synth.getVoices() || [];
-          const ios = isAppleTouch();
           const stepIdx = getCurrentStepIndex();
-          const isMaleStudent = (kind === "boy" || kind === "kid");
 
-          const females = getUniqueRankedVoices(voices, "female");
-          const males = getUniqueRankedVoices(voices, "male");
-          const hqFemales = females.filter(isHqVoiceFix);
-          const hqMales = males.filter(isHqVoiceFix);
+          const coachVoice = pickVoiceFix(voices, "us-female", null);
+          const profile = role === "coach"
+            ? "us-female"
+            : (stepIdx === 1 ? "ie-female" : "au-female");
 
-          // 캐리 목소리:
-          // - iOS/iPadOS: 고음질 Ava/US여성이 목록에 있으면 사용, 숨겨져 있으면 null로 비워 시스템 기본(Ava 프리미엄) 사용 (기계음 Samantha 절대 선택 안 함)
-          // - PC/Android: Ava 우선 → 고음질 여성 → 일반 여성
-          const carrieVoice = ios
-            ? (hqFemales.find(v => /\bava\b/i.test(v.name)) ||
-               hqFemales.find(v => /^en-US$/i.test(String(v.lang || "").replace("_", "-"))) ||
-               hqFemales[0] ||
-               null)
-            : (hqFemales.find(v => /\bava\b/i.test(v.name)) ||
-               hqFemales[0] ||
-               females[0] ||
-               null);
+          const chosenVoice = role === "coach"
+            ? coachVoice
+            : pickVoiceFix(voices, profile, coachVoice ? coachVoice.name : null);
 
-          let chosenVoice = null;
-          let pitch = 1.0;
-          let rate = ios ? 1.0 : 0.94;
-
-          if (role === "coach") {
-            chosenVoice = carrieVoice;
-          } else if (isMaleStudent) {
-            const malePool = (hqMales.length ? hqMales : males).slice(0, 3);
-            chosenVoice = malePool.length ? malePool[stepIdx % malePool.length] : null;
-          } else {
-            // 여학생: 기계음 Samantha 및 캐리 목소리 제외, 자연스러운 다른 여성 음성(Karen, Moira 등) 순환
-            const otherHqFemales = hqFemales.filter(v => !/\bsamantha\b/i.test(v.name) && (!carrieVoice || v.name !== carrieVoice.name));
-            const otherFemales = females.filter(v => !/\bsamantha\b/i.test(v.name) && (!carrieVoice || v.name !== carrieVoice.name));
-            const femalePool = (otherHqFemales.length ? otherHqFemales : otherFemales).slice(0, 3);
-            chosenVoice = femalePool.length ? femalePool[stepIdx % femalePool.length] : carrieVoice;
-          }
+          const fallbackLang = profile === "au-female" ? "en-AU" : profile === "ie-female" ? "en-IE" : "en-US";
+          const rate = 0.95;
 
           if (VDEBUG) {
             const st = el("mic-status");
-            const vLabel = chosenVoice ? chosenVoice.name : "시스템기본(Ava)";
-            if (st) st.innerText = `[v9 음성확인] ${role}(${stepIdx + 1}단계): ${vLabel}`;
+            const vLabel = chosenVoice ? chosenVoice.name : `시스템기본(${fallbackLang})`;
+            if (st) st.innerText = `[v10 음성확인] ${role}(${profile}): ${vLabel}`;
           }
 
           const chunks = (clean.match(/[^.!?;]+[.!?;]*/g) || [clean]).map(s => s.trim()).filter(Boolean);
@@ -188,12 +140,12 @@
             _fixUtters.push(u);
             if (chosenVoice) {
               u.voice = chosenVoice;
-              u.lang = chosenVoice.lang || "en-US";
+              u.lang = chosenVoice.lang || fallbackLang;
             } else {
-              u.lang = "en-US";
+              u.lang = fallbackLang;
             }
             u.rate = rate;
-            u.pitch = pitch;
+            u.pitch = 1.0;
             u.volume = 1.0;
             if (i === 0) u.onstart = () => setChar(animElId, animKind, "talk");
             if (i === chunks.length - 1) u.onend = () => { setChar(animElId, animKind, restoreMood); _fixUtters = []; };
