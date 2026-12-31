@@ -950,14 +950,12 @@
     if (g === want) s += 300;
     else if (g && g !== want) s -= 600;
 
-    // 고음질(클라우드·Natural·Enhanced) 음성이 구식 로컬 음성보다 무조건 우선
     if (/natural|neural|online/i.test(n)) s += 130;
     if (/premium|enhanced|siri/i.test(n)) s += 115;
     if (/Google UK English (Male|Female)/i.test(n)) s += 100;
     if (/^Google US English$/i.test(n)) s += 95;
     if (v.localService === false) s += 25;
 
-    // 이름 보너스 (향상된 음질이 아닌 기본 로컬 음성은 낮게 평가해 기계음 방지)
     if (/\b(Ava|Zoe|Allison|Nicky|Samantha|Serena|Karen|Moira|Tessa|Aaron|Alex|Daniel|Evan|Nathan|Arthur|Oliver|Tom)\b/i.test(n)) {
       s += /premium|enhanced|siri|natural|neural/i.test(n) ? 45 : 20;
     }
@@ -982,12 +980,10 @@
     const males = ranked("male");
 
     bestFemaleVoice = females[0] || null;
-    // 여학생(girl2)은 고음질 여성 음성이 2개 이상일 때만 다른 성우 사용 (기계음 절대 선택 안 함)
     const hqFemales = females.filter(isHighQualityVoice);
     bestFemaleVoice2 = hqFemales.find(v => !bestFemaleVoice || v.name !== bestFemaleVoice.name) || bestFemaleVoice;
 
     bestMaleVoice = males[0] || null;
-    // 케빈/건희용: 고음질 남성 중 비교적 젊고 가벼운 톤 우선
     const hqMales = males.filter(isHighQualityVoice);
     bestKidVoice = hqMales.find(v => /\b(Evan|Nathan|Aaron|Liam|Ryan|Andrew|Guy|Oliver)\b/i.test(v.name)) || bestMaleVoice;
   }
@@ -1026,14 +1022,14 @@
           let chosenVoice, pitch = 1.0, rate = 0.94;
           if (isKid) {
             chosenVoice = bestKidVoice || bestMaleVoice || bestFemaleVoice;
-            pitch = 1.07; // 왜곡 없이 자연스럽게 밝은 청소년 톤
+            pitch = 1.07;
             rate = 1.01;
           } else if (wantMale) {
             chosenVoice = bestMaleVoice || bestFemaleVoice;
           } else if (isFemaleStudent) {
             chosenVoice = bestFemaleVoice2 || bestFemaleVoice || bestMaleVoice;
             if (chosenVoice && bestFemaleVoice && chosenVoice.name === bestFemaleVoice.name) {
-              pitch = 1.05; rate = 0.97; // 고음질 여성 음성이 1개뿐인 기기에서 자연스럽게 톤만 구분
+              pitch = 1.05; rate = 0.97;
             }
           } else {
             chosenVoice = bestFemaleVoice || bestMaleVoice;
@@ -1084,7 +1080,7 @@
     "cause": "because", "'cause": "because", "cuz": "because", "til": "until", "'til": "until", "till": "until",
     "ok": "okay", "yeah": "yes", "yep": "yes", "nope": "no", "alot": "a lot",
     "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine",
-    "10": "ten", "11": "eleven", "12": "twelve", "13": "thirteen", "14": "fourteen", "15": "fifteen", "20": "twenty", "30": "thirty",
+    "10": "ten", "11": "eleven", "12": "twelve", "13": "thirteen", "14": "fourteen", "15": "fifteen", "20": "twenty", "30": "twenty",
     "40": "forty", "50": "fifty", "100": "hundred", "1st": "first", "2nd": "second", "3rd": "third"
   };
   const FILLER_WORDS = new Set(["a", "an", "the", "um", "uh", "ah", "well"]);
@@ -1194,8 +1190,6 @@
     for (let i = 0; i < spkRaw.length; i++) {
       const cur = spkLow[i];
 
-      // 1) 2단어 -> 1개 복합어 보정 ('been watched' -> 'binge-watch' 등)
-      // 짧은 기능어(I, a, in, is 등) 및 이미 맞는 단어 옆의 추가 단어는 절대 흡수하지 않음
       if (i + 1 < spkRaw.length) {
         const next = spkLow[i + 1];
         if (cur.length >= 2 && next.length >= 2 && !SHORT_FUNC.has(cur) && !SHORT_FUNC.has(next)) {
@@ -1207,7 +1201,6 @@
             if (el.length < 6) return;
             const singleBest = Math.max(phoneticSim(cur, el), phoneticSim(next, el));
             const sc = phoneticSim(pair, el);
-            // 합쳤을 때 단독 단어보다 확실히(+0.18 이상) 더 비슷해질 때만 병합
             if (sc >= 0.76 && sc >= singleBest + 0.18 && sc > bestSc) {
               bestSc = sc;
               bestText = ew;
@@ -1231,7 +1224,6 @@
         }
       }
 
-      // 2) 1단어 -> 2단어 분리 보정 ('bingewatch' -> 'binge watch')
       if (cur.length >= 6 && !expLow.includes(cur)) {
         let bestSplit = null, bestSc = 0;
         for (let e = 0; e + 1 < expLow.length; e++) {
@@ -1243,7 +1235,6 @@
         if (bestSplit) { out.push(bestSplit); continue; }
       }
 
-      // 3) 개별 단어 발음 보정 (문법·기능어 및 학생이 추가한 표현은 그대로 보존)
       let replaced = spkRaw[i];
       if (cur.length >= 3 && !KEEP_GRAMMAR.has(cur) && !SHORT_FUNC.has(cur) && !expLow.includes(cur)) {
         let bestWord = null, bestSc = 0;
@@ -1507,6 +1498,7 @@
   function normalizeText(str) { return (str || "").toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim(); }
 
   let activeList = [], currentIdx = 0, isReviewRound = false, firstRoundResults = {}, wrongQueue = [];
+  let firstFailedStages = {}; // 문장별 처음 틀린 단계 저장 ("drag" | "scrambled_speak" | "hint_speak")
   let selectedOptionIdx = null, leftSelected = null, rightSelected = null, matchedPairsCount = 0, pairMistakes = 0;
   let initialCardHTML = "", draggedChip = null, busy = false, currentStageMode = "drag";
   let quizCompleted = false, pendingResumeData = null;
@@ -1574,6 +1566,7 @@
       wrongIndices: wrongQueue.map(q => q._idx),
       currentIdx: effCurrentIdx,
       firstRoundResults: { ...firstRoundResults },
+      firstFailedStages: { ...firstFailedStages },
       combo,
       missStreak,
       savedAt: Date.now()
@@ -1612,6 +1605,7 @@
         wrongIndices: d.wrongIndices,
         currentIdx: d.currentIdx,
         firstRoundResults: results,
+        firstFailedStages: (d.firstFailedStages && typeof d.firstFailedStages === "object") ? d.firstFailedStages : {},
         combo: Number.isFinite(d.combo) ? d.combo : 0,
         missStreak: Number.isFinite(d.missStreak) ? d.missStreak : 0,
         savedAt: d.savedAt || 0
@@ -1769,12 +1763,14 @@
       wrongQueue = savedState.wrongIndices.map(idx => ({ ...baseQuestions[idx] }));
       currentIdx = savedState.currentIdx;
       firstRoundResults = { ...savedState.firstRoundResults };
+      firstFailedStages = { ...(savedState.firstFailedStages || {}) };
       combo = savedState.combo;
       missStreak = savedState.missStreak;
     } else {
       clearProgress();
       activeList = baseQuestions.map(q => ({ ...q }));
       currentIdx = 0; isReviewRound = false; firstRoundResults = {}; wrongQueue = [];
+      firstFailedStages = {};
       combo = 0; missStreak = 0;
     }
     loadQuestion();
@@ -1949,7 +1945,14 @@
     document.getElementById("pair-area").style.display = "none";
 
     if (q.chunks && q.chunks.length > 0 && (q.type === "drag_build" || q.type === "question_build" || q.type === "polish_upgrade")) {
-      renderDragBoard(q.chunks, isQuestionTask);
+      const reviewStart = isReviewRound ? firstFailedStages[q.id] : null;
+      if (reviewStart === "hint_speak") {
+        enterHintSpeakStep(q, isQuestionTask);
+      } else if (reviewStart === "scrambled_speak") {
+        enterScrambledSpeakStep(q, isQuestionTask);
+      } else {
+        renderDragBoard(q.chunks, isQuestionTask);
+      }
     } else if (q.type === "choice" || q.type === "grammar_quiz") {
       currentStageMode = "choice";
       const choiceArea = document.getElementById("choice-area");
@@ -2050,22 +2053,55 @@
     }
   }
 
-  function recordOutcome(q, passed) {
+  function recordOutcome(q, passed, failedStage) {
     if (!isReviewRound) {
       if (!(q.id in firstRoundResults)) {
         firstRoundResults[q.id] = Boolean(passed);
-        if (!passed) wrongQueue.push(q);
+        if (!passed) {
+          wrongQueue.push(q);
+          if (failedStage && !firstFailedStages[q.id]) {
+            firstFailedStages[q.id] = failedStage;
+          }
+        }
         combo = passed ? combo + 1 : 0;
         missStreak = passed ? 0 : missStreak + 1;
         updateCombo();
       }
     } else if (!passed) {
-      activeList.push(q);
+      if (!failedStage) activeList.push(q);
     }
   }
 
+  function retryOrDemote(targetStage) {
+    const q = activeList[currentIdx];
+    if (!q) return;
+    const isQuestionTask = (q.type === "question_build");
+    document.getElementById("result-box").style.display = "none";
+    document.getElementById("btn-next").style.display = "none";
+    document.getElementById("btn-check").style.display = "block";
+    document.getElementById("btn-check").disabled = false;
+    document.getElementById("btn-skip").style.display = "block";
+
+    if (targetStage === "drag") {
+      q._assembled = false;
+      document.getElementById("my-instruction").innerText = formatInstruction(q, isQuestionTask);
+      document.getElementById("btn-check").innerText = "정답 확인";
+      setSkipLabel("⏭️ 건너뛰기");
+      renderDragBoard(q.chunks, isQuestionTask);
+    } else if (targetStage === "scrambled_speak") {
+      enterScrambledSpeakStep(q, isQuestionTask);
+    } else if (targetStage === "hint_speak") {
+      enterHintSpeakStep(q, isQuestionTask);
+    } else {
+      document.getElementById("speech-input").value = "";
+      setMicStatusDefault(isQuestionTask);
+      document.getElementById("btn-check").innerText = "정답 확인";
+    }
+    react("idle");
+  }
+
   /* ---------- 채점 ---------- */
-function checkAnswer() {
+  function checkAnswer() {
     if (busy) return;
     unlockSfxOnce();
     const q = activeList[currentIdx], box = document.getElementById("result-box"), isQuestionTask = (q.type === "question_build");
@@ -2087,10 +2123,13 @@ function checkAnswer() {
         document.getElementById("btn-check").style.display = "none";
         setSkipLabel("⏭️ 말하기 건너뛰기");
       } else {
-        recordOutcome(q, false); setMyExpression("thinking");
+        recordOutcome(q, false, "drag"); setMyExpression("thinking");
         box.className = "box-wrong";
-        box.innerHTML = `❌ <strong>어순을 다시 확인해 보세요.</strong> (오답 라운드에서 다시 나와요)<br><strong>정답:</strong> "${esc(q.targetSentence)}" ${audioBtn(q.targetSentence)}<br>${esc(q.explanation || "")}`;
-        box.style.display = "block"; showNextButton();
+        box.innerHTML = `❌ <strong>어순을 다시 확인해 보세요.</strong><br><strong>정답:</strong> "${esc(q.targetSentence)}" ${audioBtn(q.targetSentence)}<br>${esc(q.explanation || "")}<br><button type="button" class="btn btn-check" style="margin-top:10px; width:100%;" onclick="retryOrDemote('drag')">🔄 1단계 한 번 더 조립하기</button>`;
+        box.style.display = "block";
+        document.getElementById("btn-check").style.display = "none";
+        document.getElementById("btn-skip").style.display = "block";
+        setSkipLabel("⏭️ 건너뛰기");
       }
       return;
     }
@@ -2142,6 +2181,28 @@ function checkAnswer() {
       }
     };
 
+    const handleSpeakingFail = (feedbackHtml) => {
+      const hasChunks = Boolean(q.chunks && q.chunks.length > 0);
+      recordOutcome(q, false, currentStageMode);
+      setMyExpression("thinking");
+      box.className = "box-wrong";
+
+      let retryBtnHtml = "";
+      if (currentStageMode === "scrambled_speak" && hasChunks) {
+        retryBtnHtml = `<br><button type="button" class="btn btn-check" style="margin-top:10px; width:100%;" onclick="retryOrDemote('drag')">⬅️ 1단계로 돌아가 어순 다시 잡기</button>`;
+      } else if (currentStageMode === "hint_speak") {
+        retryBtnHtml = `<br><button type="button" class="btn btn-check" style="margin-top:10px; width:100%;" onclick="retryOrDemote('scrambled_speak')">⬅️ 2단계로 돌아가 섞인 단어로 다시 말하기</button>`;
+      } else {
+        retryBtnHtml = `<br><button type="button" class="btn btn-check" style="margin-top:10px; width:100%;" onclick="retryOrDemote('keyword_speak')">🔄 한 번 더 말해 보기</button>`;
+      }
+
+      box.innerHTML = feedbackHtml + retryBtnHtml;
+      box.style.display = "block";
+      document.getElementById("btn-check").style.display = "none";
+      document.getElementById("btn-skip").style.display = "block";
+      setSkipLabel("⏭️ 건너뛰기");
+    };
+
     const sm = sentenceMatch(userText, q.targetSentence || "");
     if (sm.expLen >= 2 && sm.score >= 0.85 && sm.extra <= Math.ceil(sm.expLen * 0.5)) {
       finishSpeakingPass(`✅ <strong>완벽해요!</strong> 거의 그대로 말했어요.<br><strong>모범 문장:</strong> "${esc(q.targetSentence)}" ${audioBtn(q.targetSentence)}`);
@@ -2170,11 +2231,7 @@ function checkAnswer() {
         if (passed) {
           finishSpeakingPass(`✅ <strong>좋아요!</strong><br>${esc(res.feedback || "")}<br><strong>추천 문장:</strong> "${esc(model)}" ${audioBtn(model)}${note}`);
         } else {
-          recordOutcome(q, false);
-          setMyExpression("thinking");
-          box.className = "box-wrong";
-          box.innerHTML = `❌ <strong>AI Coach 피드백:</strong><br>${esc((res && res.feedback) || "")}<br><strong>모범 표현:</strong> "${esc(model)}" ${audioBtn(model)}${note}`;
-          box.style.display = "block"; showNextButton();
+          handleSpeakingFail(`❌ <strong>AI Coach 피드백:</strong><br>${esc((res && res.feedback) || "")}<br><strong>모범 표현:</strong> "${esc(model)}" ${audioBtn(model)}${note}`);
         }
       })
       .catch(() => {
@@ -2262,7 +2319,7 @@ function checkAnswer() {
 
   updateCoach();
   preloadSprites();
-    loadQuizData();
+  loadQuizData();
 </script>
 
 <script src="speech-fix.js?v=9"></script>
