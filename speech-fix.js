@@ -1,4 +1,4 @@
-/* v10: 말하기 1·2·3단계 맞춤 복습 로직 + Samantha/남성/로봇 기계음 완전 차단 + 자연스러운 여성 억양 분리 + 아이패드 마이크 안정화 */
+/* v11: 말하기 1·2·3단계 강등 복습 로직 + Samantha/남성/로봇 기계음 완전 차단 + 자연스러운 여성 억양 분리 + 아이패드 마이크 안정화 */
 (function () {
   const SILENCE_MS = 6000, MAX_MS = 60000, BTN = "발화 완료 확인";
   const el = (id) => document.getElementById(id);
@@ -53,7 +53,6 @@
       else if (lang === "en-za" || lang === "en-au") score += 65;
       if (IE_FEMALE_RE.test(name)) score += 50;
     } else {
-      // coach (us-female 우선, 없으면 자연스러운 호주/영국 여성으로 폴백 — Samantha 절대 안 씀)
       if (lang === "en-us") score += 120;
       else if (lang === "en-au" || lang === "en-gb" || lang === "en-ie") score += 60;
       if (US_FEMALE_RE.test(name)) score += 60;
@@ -129,7 +128,7 @@
           if (VDEBUG) {
             const st = el("mic-status");
             const vLabel = chosenVoice ? chosenVoice.name : `시스템기본(${fallbackLang})`;
-            if (st) st.innerText = `[v10 음성확인] ${role}(${profile}): ${vLabel}`;
+            if (st) st.innerText = `[v11 음성확인] ${role}(${profile}): ${vLabel}`;
           }
 
           const chunks = (clean.match(/[^.!?;]+[.!?;]*/g) || [clean]).map(s => s.trim()).filter(Boolean);
@@ -254,7 +253,7 @@
     }
   };
 
-  /* ---------- 1·2·3단계 렌더링 & 재도전 ---------- */
+  /* ---------- 1·2·3단계 렌더링 & 강등 재도전 ---------- */
   function renderStep1(q) {
     endSession(false);
     const isQ = q.type === "question_build";
@@ -271,9 +270,14 @@
     react("idle");
     el("my-instruction").innerText = "1단계: " + formatInstruction(q, isQ) + " (단어를 배열해 문장 만들기)";
     const tagEl = el("tag");
-    if (tagEl && isReviewRound) {
-      tagEl.innerText = "🔥 오답 복습 · 1단계";
-      tagEl.className = "tag tag-review";
+    if (tagEl) {
+      if (isReviewRound) {
+        tagEl.innerText = "🔥 오답 복습 · 1단계";
+        tagEl.className = "tag tag-review";
+      } else {
+        tagEl.innerText = q.stage || `Step ${q.step || 1}`;
+        tagEl.className = "tag " + (q.tagClass || "tag-step1");
+      }
     }
     hideSkip();
   }
@@ -328,48 +332,29 @@
     const box = el("result-box");
     box.className = passed ? "box-correct" : "box-wrong";
 
-    if (isReviewRound) {
-      if (!passed) {
-        html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="retryStep(${step})">🔄 ${step}단계 다시 도전하기</button>`;
-        box.innerHTML = html;
-        box.style.display = "block";
-        el("btn-check").style.display = "none";
-        hideSkip();
-      } else if (step < 3) {
-        html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="goStep(${step + 1})">${step + 1}단계로 가기 →</button>`;
-        box.innerHTML = html;
-        box.style.display = "block";
-        el("btn-check").style.display = "none";
-        hideSkip();
-      } else {
-        box.innerHTML = html;
-        box.style.display = "block";
-        showNextButton();
-      }
-      try { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
-      return;
-    }
-
     if (!passed) {
-      if (!q._retryFromStep || step < q._retryFromStep) {
-        q._retryFromStep = step;
-        if (typeof baseQuestions !== "undefined" && baseQuestions[q._idx]) {
-          baseQuestions[q._idx]._retryFromStep = step;
+      // 본 라운드에서 처음 틀린 단계만 기록 (리뷰 시작 단계로 사용)
+      if (!isReviewRound) {
+        if (!q._retryFromStep) {
+          q._retryFromStep = step;
+          if (typeof baseQuestions !== "undefined" && baseQuestions[q._idx]) {
+            baseQuestions[q._idx]._retryFromStep = step;
+          }
         }
+        recordOutcome(q, false);
       }
-      recordOutcome(q, false);
 
-      if (step === 2) {
-        html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="goStep(3)">🔥 3단계까지 연습해 보기 →</button>`;
-        box.innerHTML = html;
-        box.style.display = "block";
-        el("btn-check").style.display = "none";
-        hideSkip();
-      } else {
-        box.innerHTML = html;
-        box.style.display = "block";
-        showNextButton();
-      }
+      // 1단계 틀림 -> 1단계 다시 / 2단계 틀림 -> 1단계 강등 / 3단계 틀림 -> 2단계 강등
+      const demoteTo = step === 1 ? 1 : step - 1;
+      const btnText = step === 1
+        ? "🔄 1단계 한 번 더 조립하기"
+        : (step === 2 ? "⬅️ 1단계로 돌아가 어순 다시 잡기" : "⬅️ 2단계로 돌아가 다시 말하기");
+
+      html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="retryStep(${demoteTo})">${btnText}</button>`;
+      box.innerHTML = html;
+      box.style.display = "block";
+      el("btn-check").style.display = "none";
+      hideSkip();
     } else {
       if (step < 3) {
         html += `<br><button type="button" class="btn btn-check" style="margin-top:10px;width:100%" onclick="goStep(${step + 1})">${step + 1}단계로 가기 →</button>`;
@@ -378,7 +363,7 @@
         el("btn-check").style.display = "none";
         hideSkip();
       } else {
-        recordOutcome(q, true);
+        if (!isReviewRound) recordOutcome(q, true);
         box.innerHTML = html;
         box.style.display = "block";
         showNextButton();
@@ -426,12 +411,9 @@
       const chips = [...document.querySelectorAll("#slot .slot-chip")];
       if (!chips.length) { notify("단어를 탭해서 문장을 완성해 주세요!"); return; }
       const ok = normalizeText(chips.map(c => c.innerText).join(" ")) === normalizeText(target);
-      const failNote = isReviewRound
-        ? "통과할 때까지 1단계를 다시 도전해요!"
-        : "마지막 오답 복습에서 1단계부터 다시 나와요";
       const msg = ok
         ? `✅ <strong>1단계 완성!</strong><br>${model(target)}<br>${esc(q.explanation || "")}`
-        : `❌ <strong>어순을 다시 확인해 보세요.</strong> (${failNote})<br><strong>정답:</strong> ${model(target)}<br>${esc(q.explanation || "")}`;
+        : `❌ <strong>어순을 다시 확인해 보세요.</strong> (1단계를 한 번 더 조립해요)<br><strong>정답:</strong> ${model(target)}<br>${esc(q.explanation || "")}`;
       finish(q, ok, msg, 1);
       return;
     }
@@ -459,11 +441,9 @@
       if (activeList[currentIdx] !== q) return;
       const ok = Boolean(res && res.passed);
       const note = res && res.fallback ? "<br><em>(AI 채점이 일시적으로 불가해 임시 채점했어요)</em>" : "";
-      const failNote = isReviewRound
-        ? `통과할 때까지 ${step}단계를 다시 도전해요!`
-        : (step === 2
-          ? "마지막 복습에서 2단계부터 다시 나와요 · 우선 3단계까지 연습해 봐요"
-          : "마지막 복습에서 3단계부터 다시 나와요");
+      const failNote = step === 2
+        ? "1단계로 돌아가 어순을 다시 잡아요"
+        : "2단계로 돌아가 섞인 단어로 다시 말해 봐요";
       const head = ok ? "✅ <strong>좋아요!</strong>" : `❌ <strong>AI Coach 피드백</strong> (${failNote})`;
       finish(q, ok, `${head}<br>${esc((res && res.feedback) || "")}<br>${model((res && res.upgraded) || target)}${note}`, step);
     }).catch(() => {
